@@ -1,0 +1,1983 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IS 340 · Chapter 8 — Securing Information Systems</title>
+<style>
+/* ============================================================
+   IS 340 · CHAPTER 8 — SECURING INFORMATION SYSTEMS
+   Security-Operations-Console theme · B'DAZZLED BLUE #2E5894
+   Self-contained · zero external dependencies · 1280x720 canvas
+   ============================================================ */
+:root{
+  --bdazzled:#2E5894; --navy:#1B3763; --navy-2:#122946;
+  --blue-bright:#4F86D6; --blue-soft:#DCE8F6; --blue-pale:#EEF4FB;
+  --amber:#E8973A; --amber-soft:#FBEBD7; --red:#D8503C; --red-soft:#FBE2DC;
+  --green:#2FA173; --green-soft:#DBF1E7;
+  --ink:#16263C; --muted:#5C6C84; --faint:#8A99AD;
+  --bg:#F4F7FB; --card:#FFFFFF; --line:#D8E2EE; --line-2:#E9EFF6;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:"SFMono-Regular","SF Mono","Cascadia Code","Consolas","Roboto Mono","Menlo",monospace;
+  --shadow:0 10px 34px rgba(18,41,70,.10),0 2px 8px rgba(18,41,70,.06);
+  --shadow-lg:0 24px 60px rgba(18,41,70,.20);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{font-family:var(--sans);color:var(--ink);overflow:hidden;-webkit-font-smoothing:antialiased;
+  background:radial-gradient(1200px 700px at 15% -10%,#1f3f6b 0%,transparent 60%),radial-gradient(1100px 700px at 100% 110%,#14294a 0%,transparent 55%),#0d1e36;}
+#viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{position:fixed;top:50%;left:50%;width:1280px;height:720px;transform-origin:center center;
+  transform:translate(-50%,-50%) scale(1);background:var(--bg);border-radius:6px;overflow:hidden;box-shadow:var(--shadow-lg)}
+.slide{position:absolute;inset:0;padding:60px 74px 58px;opacity:0;visibility:hidden;
+  transform:translateY(14px) scale(.995);transition:opacity .45s ease,transform .45s ease,visibility .45s;
+  display:flex;flex-direction:column;background:var(--bg)}
+.slide.active{opacity:1;visibility:visible;transform:none;z-index:2}
+.slide::-webkit-scrollbar{width:8px}.slide::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px}
+/* type */
+.eyebrow{font-size:14px;font-weight:800;letter-spacing:2.6px;text-transform:uppercase;color:var(--bdazzled);display:inline-flex;align-items:center;gap:10px}
+.eyebrow::before{content:"";width:26px;height:2px;background:var(--amber);display:inline-block}
+.eyebrow.warn{color:#C57A14}.eyebrow.warn::before{background:var(--red)}
+.eyebrow.plain::before{display:none}
+.headline{font-size:44px;font-weight:800;line-height:1.06;letter-spacing:-.5px;color:var(--ink);margin-top:14px}
+.headline.sm{font-size:34px}.headline.xs{font-size:29px}
+.headline .hl{color:var(--bdazzled)}
+.subhead{font-size:19px;color:var(--muted);margin-top:12px;line-height:1.5;font-weight:450;max-width:980px}
+.slide-body{flex:1;min-height:0;margin-top:24px;display:flex;flex-direction:column}
+.rule{width:54px;height:3px;background:var(--bdazzled);border-radius:2px;margin-top:16px}
+.rule.a{background:var(--red)}
+.foot{position:absolute;left:74px;right:74px;bottom:22px;display:flex;align-items:center;justify-content:space-between;
+  font-size:12.5px;color:var(--faint);font-family:var(--mono);letter-spacing:.4px}
+.foot .tag{display:inline-flex;align-items:center;gap:8px}
+.foot .dot{width:6px;height:6px;border-radius:50%;background:var(--amber)}
+/* cards / grids */
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+.grid{display:grid;gap:18px}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:1fr 1fr 1fr}.g4{grid-template-columns:repeat(4,1fr)}
+.g-32{grid-template-columns:1.35fr 1fr}.g-23{grid-template-columns:1fr 1.4fr}.g-13{grid-template-columns:1fr 2.1fr}
+.feat{padding:20px 22px}
+.feat h3{font-size:18px;font-weight:750;color:var(--ink);display:flex;align-items:center;gap:11px;margin-bottom:8px}
+.feat p{font-size:14.5px;color:var(--muted);line-height:1.5}
+.feat .ic{width:34px;height:34px;border-radius:9px;flex:none;display:grid;place-items:center;background:var(--blue-soft);color:var(--bdazzled);font-size:16px}
+.feat.threat .ic{background:var(--amber-soft);color:#B96B14}.feat.safe .ic{background:var(--green-soft);color:#1E7A54}
+.feat.threat h3::after{content:"";}
+/* chips */
+.chip{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:650;padding:6px 12px;border-radius:20px;background:var(--blue-soft);color:var(--bdazzled);border:1px solid #C7DBF1}
+.chip.amber{background:var(--amber-soft);color:#B96B14;border-color:#F1D3AC}
+.chip.green{background:var(--green-soft);color:#1E7A54;border-color:#BEE6D3}
+.chip.red{background:var(--red-soft);color:#B23A28;border-color:#F3C5BC}
+.chip .mono{font-family:var(--mono);font-size:12px}
+.chiprow{display:flex;flex-wrap:wrap;gap:9px}
+.badge-tool{display:inline-flex;align-items:center;gap:9px;font-size:12.5px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:#fff;background:linear-gradient(120deg,var(--bdazzled),var(--blue-bright));padding:7px 15px;border-radius:8px;box-shadow:0 6px 16px rgba(46,88,148,.34)}
+.badge-tool .live{width:8px;height:8px;border-radius:50%;background:#8CE3B6;animation:pulse 1.8s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(140,227,182,.65)}70%{box-shadow:0 0 0 9px rgba(140,227,182,0)}100%{box-shadow:0 0 0 0 rgba(140,227,182,0)}}
+/* stat */
+.stat{padding:16px 20px}
+.stat .n{font-size:34px;font-weight:800;color:var(--bdazzled);line-height:1;font-variant-numeric:tabular-nums}
+.stat .n.amber{color:var(--amber)}.stat .n.red{color:var(--red)}.stat .n.green{color:var(--green)}
+.stat .l{font-size:13px;color:var(--muted);margin-top:7px;line-height:1.4}
+/* rows */
+.rows{display:flex;flex-direction:column;gap:11px}
+.row{display:flex;gap:14px;align-items:flex-start}
+.row .k{font-family:var(--mono);font-size:12px;font-weight:700;color:#fff;background:var(--bdazzled);padding:4px 9px;border-radius:6px;flex:none;margin-top:1px;letter-spacing:.3px}
+.row .k.a{background:var(--amber)}.row .k.g{background:var(--green)}.row .k.r{background:var(--red)}
+.row .t{font-size:15px;color:var(--ink);line-height:1.48}
+.row .t b{color:var(--bdazzled)}.row .t .m{color:var(--muted)}
+/* definition */
+.def{border-left:4px solid var(--bdazzled);background:var(--card);border-radius:0 12px 12px 0;padding:16px 22px;box-shadow:var(--shadow)}
+.def.a{border-color:var(--amber)}
+.def .term{font-size:19px;font-weight:800;color:var(--bdazzled)}.def.a .term{color:#C57A14}
+.def p{font-size:15px;color:var(--muted);line-height:1.5;margin-top:5px}
+.lab{font-size:12px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:var(--faint)}
+.bul{list-style:none;display:flex;flex-direction:column;gap:9px}
+.bul li{font-size:14.5px;color:var(--ink);line-height:1.48;padding-left:20px;position:relative}
+.bul li::before{content:"";position:absolute;left:0;top:8px;width:8px;height:8px;border-radius:2px;background:var(--bdazzled);transform:rotate(45deg)}
+.bul li b{color:var(--bdazzled)}
+.bul.a li::before{background:var(--red)}.bul.a li b{color:#C0402B}
+.bul.g li::before{background:var(--green)}.bul.g li b{color:#1E7A54}
+/* callout */
+.callout{background:linear-gradient(120deg,var(--blue-pale),#fff);border:1px solid var(--line);border-left:4px solid var(--bdazzled);border-radius:0 12px 12px 0;padding:16px 20px}
+.callout.a{background:linear-gradient(120deg,var(--amber-soft),#fff);border-left-color:var(--amber)}
+.callout .cl-k{font-size:12px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:var(--bdazzled);margin-bottom:5px}
+.callout.a .cl-k{color:#C57A14}
+.callout .cl-t{font-size:14.5px;color:var(--ink);line-height:1.5}
+.callout .cl-t b{color:var(--bdazzled)}
+/* icon square */
+.ico{width:44px;height:44px;border-radius:11px;display:grid;place-items:center;background:var(--blue-soft);color:var(--bdazzled)}
+.ico svg{width:24px;height:24px}
+.ico.d{background:var(--amber-soft);color:#B96B14}.ico.g{background:var(--green-soft);color:#1E7A54}
+/* divider */
+.divider{background:linear-gradient(180deg,rgba(18,41,70,0),rgba(10,24,44,.35)),linear-gradient(120deg,#173458 0%,#254e83 55%,#2E5894 100%);color:#eaf1fb;padding:0}
+.divider::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.35;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:44px 44px}
+.dv-inner{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;justify-content:center;padding:0 92px}
+.reticle{position:relative;width:200px;height:140px;margin-bottom:20px}
+.reticle .num{font-family:var(--mono);font-size:66px;font-weight:800;color:#fff;letter-spacing:-2px;line-height:140px;text-align:center}
+.reticle .corner{position:absolute;width:20px;height:20px;border:2px solid var(--amber)}
+.reticle .c1{top:0;left:0;border-right:0;border-bottom:0}.reticle .c2{top:0;right:0;border-left:0;border-bottom:0}
+.reticle .c3{bottom:0;left:0;border-right:0;border-top:0}.reticle .c4{bottom:0;right:0;border-left:0;border-top:0}
+.dv-eyebrow{font-size:14px;font-weight:800;letter-spacing:3px;text-transform:uppercase;color:#9dc0ec;display:flex;align-items:center;gap:12px}
+.dv-eyebrow::before{content:"";width:30px;height:2px;background:var(--amber)}
+.dv-title{font-size:52px;font-weight:800;line-height:1.05;letter-spacing:-1px;margin-top:16px;max-width:900px}
+.dv-sub{font-size:18px;color:#bcd2ee;margin-top:18px;max-width:740px;line-height:1.55;font-weight:450}
+.dv-list{display:flex;flex-wrap:wrap;gap:9px;margin-top:26px}
+.dv-list .chip{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#dbe8f7}
+.dv-foot{position:absolute;left:92px;bottom:34px;font-family:var(--mono);font-size:12.5px;color:#7fa2ce;letter-spacing:.6px;z-index:2}
+/* title */
+.title-slide{background:radial-gradient(900px 520px at 82% 12%,rgba(79,134,214,.32) 0%,transparent 60%),linear-gradient(155deg,#0f2340 0%,#1c3d67 60%,#2E5894 120%);color:#eef4fb;padding:0}
+.title-slide::after{content:"";position:absolute;inset:0;opacity:.28;pointer-events:none;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:40px 40px;-webkit-mask-image:radial-gradient(900px 600px at 70% 30%,#000,transparent 75%);mask-image:radial-gradient(900px 600px at 70% 30%,#000,transparent 75%)}
+.ts-inner{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;justify-content:center;padding:0 84px}
+.ts-course{font-family:var(--mono);font-size:14px;letter-spacing:2px;color:#9dc0ec;display:flex;align-items:center;gap:12px}
+.ts-course .pin{padding:3px 10px;border:1px solid #4f77ac;border-radius:6px;color:#cfe0f5}
+.ts-ch{font-size:15px;font-weight:800;letter-spacing:4px;text-transform:uppercase;color:var(--amber);margin-top:28px}
+.ts-title{font-size:74px;font-weight:800;line-height:.98;letter-spacing:-2px;margin-top:14px}
+.ts-title .sub{display:block;font-size:32px;font-weight:600;color:#bcd6f5;letter-spacing:-.5px;margin-top:14px}
+.ts-meta{margin-top:38px;display:flex;gap:32px;flex-wrap:wrap}
+.ts-meta .item{display:flex;flex-direction:column;gap:5px}
+.ts-meta .item .v{font-size:25px;font-weight:800;color:#fff;font-variant-numeric:tabular-nums}
+.ts-meta .item .k{font-size:12px;letter-spacing:1.4px;text-transform:uppercase;color:#8fb2df;font-weight:700}
+.ts-shield{position:absolute;right:92px;top:50%;transform:translateY(-50%);z-index:2;opacity:.92}
+/* flow */
+.flow{display:flex;align-items:center;justify-content:center}
+.flow .node{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:14px 16px;text-align:center;min-width:140px;box-shadow:var(--shadow)}
+.flow .node .h{font-size:14.5px;font-weight:800;color:var(--ink)}
+.flow .node .d{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.35}
+.flow .node.on{border-color:var(--bdazzled);background:linear-gradient(180deg,#fff,var(--blue-pale))}
+.flow .node.dg{border-color:#EBC2B8;background:linear-gradient(180deg,#fff,var(--red-soft))}
+.flow .arr{color:var(--bdazzled);font-size:24px;padding:0 10px;font-weight:700}
+/* table */
+.tbl{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden;box-shadow:var(--shadow);font-size:13.5px}
+.tbl th{background:var(--navy);color:#dbe8f7;text-align:left;padding:11px 15px;font-size:12px;letter-spacing:.6px;text-transform:uppercase;font-weight:700}
+.tbl td{padding:10px 15px;border-top:1px solid var(--line-2);color:var(--ink);line-height:1.4;vertical-align:top}
+.tbl tr:nth-child(even) td{background:#FAFCFE}
+.tbl td b{color:var(--ink)}
+.tbl td .mono{font-family:var(--mono);font-size:12px;color:var(--bdazzled);font-weight:700}
+.tbl td.num{font-family:var(--mono);text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.tbl .hi td{background:var(--amber-soft)!important}
+.tbl.z td b{color:var(--bdazzled)}
+/* two-col */
+.tcol{column-count:2;column-gap:34px}
+.tcol p{font-size:14.5px;color:var(--muted);line-height:1.55;margin-bottom:11px;break-inside:avoid}
+.tcol p b{color:var(--bdazzled)}
+/* ===== TOOL SHELL ===== */
+.tool{flex:1;min-height:0;display:flex;flex-direction:column;background:linear-gradient(180deg,#fff,#fbfdff);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+.tool-bar{display:flex;align-items:center;gap:12px;padding:11px 18px;background:var(--navy);color:#dce8f7}
+.tool-bar .lamps{display:flex;gap:6px}
+.tool-bar .lamps i{width:10px;height:10px;border-radius:50%;display:block}
+.tool-bar .lamps i:nth-child(1){background:#E8735C}.tool-bar .lamps i:nth-child(2){background:#E8B24A}.tool-bar .lamps i:nth-child(3){background:#67C58C}
+.tool-bar .tt{font-family:var(--mono);font-size:13px;letter-spacing:.4px;font-weight:600}.tool-bar .tt b{color:#fff}
+.tool-bar .how{margin-left:auto;font-size:11.5px;color:#9db9dc;font-family:var(--mono)}
+.tool-body{flex:1;min-height:0;padding:18px 22px;display:flex;gap:22px}
+.tool-body.col{flex-direction:column}
+.tcolL{flex:1;min-width:0;display:flex;flex-direction:column;gap:14px}
+.tcolR{flex:1;min-width:0;display:flex;flex-direction:column;gap:14px}
+/* buttons/inputs */
+.btn{font-family:var(--sans);font-size:14px;font-weight:700;cursor:pointer;border:none;border-radius:9px;padding:10px 18px;color:#fff;background:linear-gradient(120deg,var(--bdazzled),var(--blue-bright));box-shadow:0 5px 14px rgba(46,88,148,.3);transition:transform .12s,box-shadow .12s,filter .12s}
+.btn:hover{transform:translateY(-1px);filter:brightness(1.05)}.btn:active{transform:translateY(0)}
+.btn.ghost{background:#fff;color:var(--bdazzled);border:1.5px solid #C7DBF1;box-shadow:none}
+.btn.amber{background:linear-gradient(120deg,#E8973A,#E5711F);box-shadow:0 5px 14px rgba(229,113,31,.32)}
+.btn.red{background:linear-gradient(120deg,#DC5B45,#C33A25);box-shadow:0 5px 14px rgba(195,58,37,.3)}
+.btn.green{background:linear-gradient(120deg,#37B383,#1E8A5E);box-shadow:0 5px 14px rgba(30,138,94,.3)}
+.btn.sm{padding:7px 13px;font-size:13px}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none;filter:none}
+.field{width:100%;font-family:var(--mono);font-size:15px;padding:11px 13px;border:1.5px solid var(--line);border-radius:10px;color:var(--ink);background:#fff;outline:none;transition:border-color .15s}
+.field:focus{border-color:var(--bdazzled)}
+input[type=range]{width:100%;accent-color:var(--bdazzled);height:6px;cursor:pointer}
+label.fl{font-size:13px;font-weight:700;color:var(--muted);display:block;margin-bottom:6px}
+.seg{display:inline-flex;background:var(--blue-pale);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px}
+.seg button{border:none;background:transparent;font-family:var(--sans);font-size:13px;font-weight:700;color:var(--muted);padding:7px 14px;border-radius:8px;cursor:pointer;transition:all .15s}
+.seg button.on{background:#fff;color:var(--bdazzled);box-shadow:0 2px 6px rgba(18,41,70,.12)}
+/* meter */
+.meter{height:14px;border-radius:8px;background:var(--line-2);overflow:hidden;position:relative}
+.meter > i{display:block;height:100%;width:0;border-radius:8px;transition:width .35s ease,background .35s}
+/* readout */
+.readout{font-family:var(--mono);background:#0f2340;color:#cfe0f5;border-radius:10px;padding:14px 16px;font-size:13px;line-height:1.7}
+.readout .g{color:#8CE3B6}.readout .a{color:#F3C06B}.readout .r{color:#F19A85}.readout .b{color:#8FB8EC}.readout .big{font-size:22px;font-weight:700;color:#fff}
+/* kv */
+.kv{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line)}
+.kv:last-child{border-bottom:0}
+.kv .kk{font-size:13px;color:var(--muted);font-weight:600}
+.kv .vv{font-family:var(--mono);font-size:15px;font-weight:700;color:var(--ink)}
+.kv .vv.g{color:var(--green)}.kv .vv.a{color:#C57A14}.kv .vv.r{color:var(--red)}
+/* nav chrome */
+#progress{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--blue-bright),var(--amber));width:0;z-index:60;transition:width .35s ease;box-shadow:0 0 10px rgba(79,134,214,.5)}
+.nav{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:8px;background:rgba(15,30,55,.72);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.12);padding:8px 10px;border-radius:40px;box-shadow:0 12px 34px rgba(0,0,0,.35)}
+.nav button{width:38px;height:38px;border-radius:50%;border:none;cursor:pointer;background:rgba(255,255,255,.1);color:#eaf1fb;font-size:16px;display:grid;place-items:center;transition:background .15s}
+.nav button:hover{background:var(--bdazzled)}
+.nav .count{font-family:var(--mono);font-size:13px;color:#cfe0f5;padding:0 10px;min-width:76px;text-align:center;letter-spacing:.5px}
+.nav .menu-btn{width:auto;border-radius:20px;padding:0 15px;font-size:12.5px;font-weight:700;font-family:var(--sans)}
+#menu{position:fixed;inset:0;z-index:70;background:rgba(9,20,38,.86);backdrop-filter:blur(6px);display:none;padding:48px 56px;overflow-y:auto}
+#menu.open{display:block}
+#menu h2{color:#fff;font-size:23px;font-weight:800;margin-bottom:5px}
+#menu .msub{color:#9db9dc;font-family:var(--mono);font-size:13px;margin-bottom:24px}
+#menu .mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+#menu .mi{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:10px 12px;cursor:pointer;transition:background .15s,border-color .15s;display:flex;gap:10px;align-items:flex-start}
+#menu .mi:hover{background:rgba(46,88,148,.5);border-color:var(--blue-bright)}
+#menu .mi .n{font-family:var(--mono);font-size:11.5px;color:var(--amber);font-weight:700;flex:none}
+#menu .mi .t{font-size:12.5px;color:#e7eef8;line-height:1.32}
+#menu .mi.istool{border-color:rgba(139,227,182,.4)}#menu .mi.istool .n{color:#8CE3B6}
+#menu .close{position:absolute;top:24px;right:32px;background:rgba(255,255,255,.1);border:none;color:#fff;width:42px;height:42px;border-radius:50%;font-size:20px;cursor:pointer}
+.hint{position:fixed;bottom:26px;right:26px;z-index:55;font-family:var(--mono);font-size:11.5px;color:rgba(255,255,255,.5);text-align:right;line-height:1.6}
+@media (prefers-reduced-motion:reduce){.slide{transition:opacity .2s}.badge-tool .live,.title-slide::after{animation:none}}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div id="viewport"><div id="stage">
+<!-- ==================== SLIDES ==================== -->
+
+<!-- ========== 1 · TITLE ========== -->
+<section class="slide title-slide" data-title="Title — Securing Information Systems">
+  <svg class="ts-shield" width="300" height="360" viewBox="0 0 300 360" fill="none">
+    <path d="M150 18 L268 62 V178 C268 268 218 322 150 350 C82 322 32 268 32 178 V62 Z" stroke="#5E8AC4" stroke-width="2.5" fill="rgba(79,134,214,.10)"/>
+    <path d="M150 52 L236 84 V178 C236 246 200 288 150 310 C100 288 64 246 64 178 V84 Z" stroke="#4F86D6" stroke-width="1.5" fill="none" opacity=".6"/>
+    <rect x="118" y="168" width="64" height="52" rx="8" stroke="#E8973A" stroke-width="3" fill="rgba(232,151,58,.12)"/>
+    <path d="M130 168 V150 a20 20 0 0 1 40 0 V168" stroke="#E8973A" stroke-width="3" fill="none"/>
+    <circle cx="150" cy="190" r="7" fill="#E8973A"/><rect x="147" y="192" width="6" height="16" rx="3" fill="#E8973A"/>
+  </svg>
+  <div class="ts-inner">
+    <div class="ts-course"><span class="pin">IS 340</span> MANAGEMENT INFORMATION SYSTEMS · LIVE DEMO</div>
+    <div class="ts-ch">Chapter 8</div>
+    <h1 class="ts-title">Securing Information<br>Systems<span class="sub">Threats, controls & the tools that defend the enterprise</span></h1>
+    <div class="ts-meta">
+      <div class="item"><span class="v">62</span><span class="k">Slides</span></div>
+      <div class="item"><span class="v">10</span><span class="k">Live tools</span></div>
+      <div class="item"><span class="v">4</span><span class="k">Case studies</span></div>
+      <div class="item"><span class="v">5</span><span class="k">Objectives</span></div>
+      <div class="item"><span class="v">Laudon &amp; Laudon</span><span class="k">Essentials of MIS · 14e</span></div>
+    </div>
+  </div>
+  <div class="dv-foot">SECURE // sess_0801 · press → to begin · press M for the slide map</div>
+</section>
+
+<!-- ========== 2 · HOW TO USE ========== -->
+<section class="slide" data-title="How to use this deck">
+  <div class="eyebrow">Before we begin</div>
+  <h1 class="headline">A briefing you can <span class="hl">operate</span>, not just read</h1>
+  <p class="subhead">This deck runs entirely in your browser with nothing to install. Ten hands-on tools are built in — no coding required, just click, type, and drag.</p>
+  <div class="slide-body">
+    <div class="grid g3" style="flex:1">
+      <div class="card feat"><h3><span class="ic">→</span>Move around</h3><p>Use the arrows at the bottom, or your keyboard's <b>← →</b> keys. Press <b>M</b> anytime to open a full map of every slide and jump straight to it.</p></div>
+      <div class="card feat safe"><h3><span class="ic">▶</span>Try the tools</h3><p>Slides marked <b>LIVE TOOL</b> contain real, working software. Type a password, launch an attack, build a firewall rule — the tool responds instantly and explains what happened.</p></div>
+      <div class="card feat"><h3><span class="ic">◆</span>Built for everyone</h3><p>No technical background needed. Each tool uses plain buttons, sliders, and readouts. The point is to <b>feel</b> the concept, not to see any code.</p></div>
+    </div>
+    <div class="callout" style="margin-top:18px"><div class="cl-k">The through-line</div><div class="cl-t">Watch the colors: <b style="color:#C0402B">amber &amp; red mean threat</b>, <b style="color:#1E7A54">green means secured</b>. That coding runs through every diagram and every tool so the defensive story stays visible at a glance.</div></div>
+  </div>
+  <div class="foot"><span>Chapter 8 · Orientation</span><span class="tag"><span class="dot"></span>How to use</span></div>
+</section>
+
+<!-- ========== 3 · LEARNING OBJECTIVES ========== -->
+<section class="slide" data-title="Learning objectives & roadmap">
+  <div class="eyebrow">The mission</div>
+  <h1 class="headline">Five questions this chapter answers</h1>
+  <div class="slide-body">
+    <div class="rows" style="flex:1;justify-content:center;gap:14px">
+      <div class="row"><span class="k">8-1</span><div class="t"><b>Why are information systems vulnerable</b> to destruction, error, and abuse? <span class="m">— the threat landscape, malware, hackers, and human error.</span></div></div>
+      <div class="row"><span class="k">8-2</span><div class="t"><b>What is the business value</b> of security and control? <span class="m">— liability, regulation, and electronic evidence.</span></div></div>
+      <div class="row"><span class="k">8-3</span><div class="t"><b>What is an organizational framework</b> for security and control? <span class="m">— controls, risk assessment, policy, continuity, and auditing.</span></div></div>
+      <div class="row"><span class="k">8-4</span><div class="t"><b>What are the most important tools and technologies</b> for safeguarding resources? <span class="m">— authentication, firewalls, encryption, and more.</span></div></div>
+      <div class="row"><span class="k">8-5</span><div class="t"><b>How will MIS help my career?</b> <span class="m">— becoming an identity access &amp; management support specialist.</span></div></div>
+    </div>
+    <div class="callout a" style="margin-top:6px"><div class="cl-k">Anchored in real events</div><div class="cl-t">Four case studies run alongside the theory: the <b>U.S. power grid</b>, the <b>Meltdown &amp; Spectre</b> chip flaws, <b>CEO phishing</b> at Pathé, and the <b>Bulgaria</b> national tax hack.</div></div>
+  </div>
+  <div class="foot"><span>Chapter 8 · Roadmap</span><span class="tag"><span class="dot"></span>Objectives 8-1 to 8-5</span></div>
+</section>
+
+<!-- ========== 4 · OPENING CASE p1 ========== -->
+<section class="slide" data-title="Opening case — Power grid (1/2)">
+  <div class="eyebrow warn">Opening case · Cyberwarfare</div>
+  <h1 class="headline sm">The electric power grid becomes a battleground</h1>
+  <div class="slide-body">
+    <div class="grid g-32" style="flex:1">
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="card" style="padding:18px 20px"><div style="font-size:14.5px;line-height:1.55;color:var(--ink)">The U.S. grid is a vast digital-and-physical system: <b>7,000+ power plants</b>, <b>55,000 substations</b>, and <b>5.5 million miles</b> of distribution lines run by 5,000 utilities. Every seam is a potential point of entry — and incursions have been underway since at least <b>2013</b>.</div></div>
+        <div class="card" style="padding:18px 20px"><div style="font-size:14.5px;line-height:1.55;color:var(--ink)">Russian hackers — a group tied to <b>Dragonfly / Energetic Bear</b> — reached utilities by planting malware on sites engineers visit and emailing <b>tainted attachments</b>. The softest targets were small <b>contractors and subcontractors</b>, used as a back door into the grid.</div></div>
+      </div>
+      <div class="grid" style="grid-template-columns:1fr;gap:14px">
+        <div class="card stat" style="border-left:4px solid var(--red)"><div class="n red">93M</div><div class="l">people a Lloyd's study estimated could lose power if 50 NE generators were attacked</div></div>
+        <div class="card stat" style="border-left:4px solid var(--amber)"><div class="n amber">$234B</div><div class="l">projected cost to the economy from that same scenario</div></div>
+        <div class="card stat" style="border-left:4px solid var(--bdazzled)"><div class="n">2012</div><div class="l">since when the U.S. has placed reconnaissance probes inside Russia's grid</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Chapter 8 · Opening case (1/2)</span><span class="tag" style="color:#C0402B"><span class="dot" style="background:var(--red)"></span>Critical infrastructure</span></div>
+</section>
+
+<!-- ========== 5 · OPENING CASE p2 ========== -->
+<section class="slide" data-title="Opening case — Power grid (2/2)">
+  <div class="eyebrow warn">Opening case · The takeaways</div>
+  <h1 class="headline sm">Why one grid teaches the whole chapter</h1>
+  <div class="slide-body">
+    <div class="grid g2" style="flex:1">
+      <div class="card feat threat"><h3><span class="ic">☠</span>What went wrong</h3><p>A <b>large, complex</b> infrastructure with <b>numerous access points</b> and <b>uneven security</b>. High-voltage networks were hardened, but low-voltage distribution and third-party contractors lagged — and employees fell for ploys that handed over authentication.</p></div>
+      <div class="card feat safe"><h3><span class="ic">✓</span>The countermeasures</h3><p>Standards from the North American Electric Reliability Corporation raised the floor; the U.S. now monitors for attacks and has placed its own malware inside adversary grids as deterrence. But unprotected portions still need better <b>technology, education, and procedures</b>.</p></div>
+    </div>
+    <div class="callout a" style="margin-top:16px"><div class="cl-k">Questions to hold onto</div><div class="cl-t">What vulnerabilities were exploited? What <b>people, organizational, and technology</b> factors created them? What was the business impact — and could it have been prevented? The rest of the chapter is a toolkit for answering exactly these.</div></div>
+  </div>
+  <div class="foot"><span>Chapter 8 · Opening case (2/2)</span><span class="tag" style="color:#C0402B"><span class="dot" style="background:var(--red)"></span>Lessons</span></div>
+</section>
+
+<!-- ========== 6 · DIVIDER 8-1 ========== -->
+<section class="slide divider" data-title="§ 8-1 · Why systems are vulnerable">
+  <div class="dv-inner">
+    <div class="reticle"><span class="corner c1"></span><span class="corner c2"></span><span class="corner c3"></span><span class="corner c4"></span><div class="num">8.1</div></div>
+    <div class="dv-eyebrow">Objective One</div>
+    <h2 class="dv-title">Why are information systems vulnerable to destruction, error, and abuse?</h2>
+    <p class="dv-sub">When data lives in electronic form and travels across open networks, the potential for damage stops being local. We map the threats layer by layer — then get hands-on with the attacks themselves.</p>
+    <div class="dv-list"><span class="chip">Malware</span><span class="chip">Hackers &amp; crime</span><span class="chip">Wireless gaps</span><span class="chip">Insider risk</span><span class="chip">Software flaws</span></div>
+  </div>
+  <div class="dv-foot">SECTION 01 // 05 · vulnerability &amp; threat surface</div>
+</section>
+
+<!-- ========== 7 · SECURITY & CONTROLS ========== -->
+<section class="slide" data-title="Security & control, defined">
+  <div class="eyebrow">Two foundational terms</div>
+  <h1 class="headline">Security and control, precisely</h1>
+  <div class="slide-body">
+    <div class="grid g2" style="flex:1;align-content:center">
+      <div class="def"><div class="term">Security</div><p>The <b>policies, procedures, and technical measures</b> used to prevent unauthorized access, alteration, theft, or physical damage to information systems.</p></div>
+      <div class="def a"><div class="term">Controls</div><p>The <b>methods, policies, and organizational procedures</b> that keep assets safe, records accurate and reliable, and operations aligned with management standards.</p></div>
+    </div>
+    <div class="callout" style="margin-top:6px"><div class="cl-k">The everyday reality</div><div class="cl-t">Link a computer to the internet with no firewall or antivirus and it can be compromised in seconds. If enough data is destroyed or leaked, a business may <b>never recover</b> — which is why security and control are a top priority, not an afterthought.</div></div>
+  </div>
+  <div class="foot"><span>Chapter 8 · § 8.1</span><span class="tag"><span class="dot"></span>Definitions</span></div>
+</section>
+
+<!-- ========== 8 · FIGURE 8.1 THREAT MAP ========== -->
+<section class="slide" data-title="Figure 8.1 — The threat map">
+  <div class="eyebrow warn">Figure 8.1 · Contemporary vulnerabilities</div>
+  <h1 class="headline xs">Every layer is exposed — and so is the space between them</h1>
+  <div class="slide-body">
+    <div style="display:flex;align-items:stretch;gap:8px;flex:1">
+      <div class="card" style="flex:1;padding:16px 14px;display:flex;flex-direction:column">
+        <div class="ico d" style="width:38px;height:38px;margin-bottom:10px;font-size:18px">🖥</div>
+        <div style="font-size:14px;font-weight:800;color:var(--ink)">Client (user)</div>
+        <div style="font-size:11px;color:var(--faint);margin-bottom:11px">the person's device</div>
+        <div class="chiprow" style="gap:6px;flex-direction:column"><span class="chip red">Unauthorized access</span><span class="chip red">User errors</span></div>
+      </div>
+      <div style="display:flex;align-items:center;color:var(--faint);font-size:18px">→</div>
+      <div class="card" style="flex:1.15;padding:16px 14px;display:flex;flex-direction:column">
+        <div class="ico d" style="width:38px;height:38px;margin-bottom:10px;font-size:18px">📡</div>
+        <div style="font-size:14px;font-weight:800;color:var(--ink)">Internet &amp; networks</div>
+        <div style="font-size:11px;color:var(--faint);margin-bottom:11px">data in transit</div>
+        <div class="chiprow" style="gap:6px;flex-direction:column"><span class="chip red">Tapping &amp; sniffing</span><span class="chip red">Message alteration</span><span class="chip red">Theft &amp; radiation</span></div>
+      </div>
+      <div style="display:flex;align-items:center;color:var(--faint);font-size:18px">→</div>
+      <div class="card" style="flex:1.05;padding:16px 14px;display:flex;flex-direction:column">
+        <div class="ico d" style="width:38px;height:38px;margin-bottom:10px;font-size:18px">🗄</div>
+        <div style="font-size:14px;font-weight:800;color:var(--ink)">Corporate servers</div>
+        <div style="font-size:11px;color:var(--faint);margin-bottom:11px">the front door</div>
+        <div class="chiprow" style="gap:6px;flex-direction:column"><span class="chip red">Hacking &amp; malware</span><span class="chip red">Vandalism &amp; fraud</span><span class="chip red">Denial-of-service</span></div>
+      </div>
+      <div style="display:flex;align-items:center;color:var(--faint);font-size:18px">→</div>
+      <div class="card" style="flex:1.05;padding:16px 14px;display:flex;flex-direction:column">
+        <div class="ico d" style="width:38px;height:38px;margin-bottom:10px;font-size:18px">💾</div>
+        <div style="font-size:14px;font-weight:800;color:var(--ink)">Corporate systems</div>
+        <div style="font-size:11px;color:var(--faint);margin-bottom:11px">data + databases</div>
+        <div class="chiprow" style="gap:6px;flex-direction:column"><span class="chip red">Theft / copy / alter</span><span class="chip red">Hardware failure</span><span class="chip red">Software failure</span></div>
+      </div>
+    </div>
+    <div class="callout a" style="margin-top:16px"><div class="cl-k">And the physical world</div><div class="cl-t">Floods, fires, power failures, and other disasters can disrupt <b>any point</b> in the network. Partnering, mobile devices, and cloud misconfiguration each widen the attack surface further.</div></div>
+  </div>
+  <div class="foot"><span>Chapter 8 · § 8.1</span><span class="tag" style="color:#C0402B"><span class="dot" style="background:var(--red)"></span>Threat architecture</span></div>
+</section>
+
+<!-- ========== 9 · INTERNET & WIRELESS ========== -->
+<section class="slide" data-title="Internet & wireless gaps">
+  <div class="eyebrow warn">Open by design</div>
+  <h1 class="headline sm">Why the internet and Wi-Fi widen the door</h1>
+  <div class="slide-body">
+    <div class="grid g2" style="flex:1">
+      <div class="card" style="padding:20px 22px">
+        <div class="lab" style="color:var(--bdazzled);margin-bottom:12px">Internet channels</div>
+        <ul class="bul a">
+          <li><b>Email attachments</b> act as springboards for malware and unauthorized access.</li>
+          <li><b>Instant messaging</b> can become a back door into an otherwise secure network.</li>
+          <li><b>Peer-to-peer file sharing</b> spreads malicious software and exposes files.</li>
+          <li>Data in <b>misconfigured cloud storage</b> is at risk from anyone who finds it.</li>
+        </ul>
+      </div>
+      <div class="card" style="padding:20px 22px">
+        <div class="lab" style="color:var(--bdazzled);margin-bottom:12px">Wireless weak spots</div>
+        <ul class="bul a">
+          <li><b>War driving:</b> eavesdroppers park nearby and intercept 802.11 traffic.</li>
+          <li><b>Rogue access points</b> lure users into associating, then capture credentials.</li>
+          <li><b>Evil twins</b> mimic trusted public Wi-Fi to harvest passwords and card numbers.</li>
+          <li>Weak or default keys let outsiders monitor traffic and reach corporate networks.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout a" style="margin-top:16px"><div class="cl-k">The core problem</div><div class="cl-t">Public networks are virtually open to anyone. The moment the internet links to a corporate network, that organization's systems become far more exposed to outsiders.</div></div>
+  </div>
+  <div class="foot"><span>Chapter 8 · § 8.1</span><span class="tag" style="color:#C0402B"><span class="dot" style="background:var(--red)"></span>Network exposure</span></div>
+</section>
+
+<!-- ========== 10 · MALWARE DEFINED ========== -->
+<section class="slide" data-title="Malware — virus, worm, Trojan">
+  <div class="eyebrow warn">Malicious software</div>
+  <h1 class="headline sm">Three ways malware travels</h1>
+  <div class="slide-body">
+    <div class="grid g3" style="flex:1">
+      <div class="card feat threat" style="display:flex;flex-direction:column"><h3><span class="ic">🦠</span>Virus</h3><p>Attaches to programs or files and runs only when a <b>human acts</b> — opening an attachment, copying a file. Carries a <b>payload</b>, from a harmless message to a wiped hard drive.</p><span class="chip red" style="margin-top:auto;align-self:flex-start">Needs a human</span></div>
+      <div class="card feat threat" style="display:flex;flex-direction:column"><h3><span class="ic">🐛</span>Worm</h3><p>An <b>independent</b> program that copies itself across a network with little human help. Spreads fast, destroys data and programs, and can halt whole networks.</p><span class="chip red" style="margin-top:auto;align-self:flex-start">Self-replicating</span></div>
+      <div class="card feat threat" style="display:flex;flex-direction:column"><h3><span class="ic">🐴</span>Trojan horse</h3><p>Looks <b>benign</b> but does something else. Not a virus — it doesn't replicate — but it's a common <b>delivery vehicle</b> for viruses and other code (e.g. the ZeuS banking Trojan).</p><span class="chip red" style="margin-top:auto;align-self:flex-start">A disguise</span></div>
+    </div>
+    <div class="callout a" style="margin-top:16px"><div class="cl-k">Scale of the problem</div><div class="cl-t">Researchers estimate roughly <b>350,000 new malware variants</b> are discovered every day. "Malware" is the umbrella term covering all of these — and more.</div></div>
+  </div>
+  <div class="foot"><span>Chapter 8 · § 8.1</span><span class="tag" style="color:#C0402B"><span class="dot" style="background:var(--red)"></span>Malware types</span></div>
+</section>
+
+<!-- ========== 11 · TABLE 8.1 ========== -->
+<section class="slide" data-title="Table 8.1 — Notorious malware">
+  <div class="eyebrow warn">Table 8.1 · Examples of malicious code</div>
+  <h1 class="headline sm">Four attacks that shaped the field</h1>
+  <div class="slide-body">
+    <table class="tbl z">
+      <thead><tr><th style="width:16%">Name</th><th style="width:19%">Type</th><th>What it did</th></tr></thead>
+      <tbody>
+        <tr><td><b>Cryptolocker</b></td><td>Ransomware / Trojan</td><td>Hijacks photos, videos, and documents, encrypts them with near-unbreakable asymmetric encryption, and demands a ransom.</td></tr>
+        <tr><td><b>Conficker</b></td><td>Worm</td><td>Uses Windows flaws to seize machines and link them into a remotely commanded network — over 5 million computers, hard to eradicate.</td></tr>
+        <tr><td><b>Sasser.ftp</b></td><td>Worm</td><td>Attacked random IP addresses, forcing endless crashes and reboots. Estimated damage: <b>$14.8B–$18.6B</b>.</td></tr>
+        <tr><td><b>ILOVEYOU</b></td><td>Virus</td><td>A Visual Basic script emailed with the subject "ILOVEYOU," overwriting files with copies of itself — about <b>$10B–$15B</b> in damage.</td></tr>
+      </tbody>
+    </table>
+    <div class="grid g2" style="margin-top:16px">
+      <div class="card stat" style="border-left:4px solid var(--red)"><div class="n red">116.5M</div><div class="l">malicious mobile-malware attacks in 2018 — double the year before</div></div>
+      <div class="card" style="padding:16px 20px"><div style="font-size:15px;font-weight:800;color:var(--ink)">Android is the prime target</div><div style="font-size:13px;color:var(--muted);margin-top:5px;line-height:1.45">As the leading mobile OS, it draws most attackers. IT experts now rate mobile devices the <b>greatest</b> security risk — outpacing larger computers.</div></div>
+    </div>
+  </div>
+  <div class="foot"><span>Chapter 8 · § 8.1</span><span class="tag" style="color:#C0402B"><span class="dot" style="background:var(--red)"></span>Case files</span></div>
+</section>
+
+<!-- ========== 12 · TOOL 1 · PASSWORD LAB ========== -->
+<section class="slide" data-title="TOOL · Password Strength Lab">
+  <div style="display:flex;align-items:center;gap:14px">
+    <span class="badge-tool"><span class="live"></span>Live Tool 01</span>
+    <div class="eyebrow plain" style="color:var(--muted)">Authentication · why length beats complexity</div>
+  </div>
+  <h1 class="headline sm" style="margin-top:12px">Password Strength &amp; Crack-Time Lab</h1>
+  <div class="slide-body">
+    <div class="tool">
+      <div class="tool-bar"><div class="lamps"><i></i><i></i><i></i></div><div class="tt">passlab · <b>estimate resistance to a guessing attack</b></div><div class="how">type a password — nothing is stored or sent</div></div>
+      <div class="tool-body">
+        <div class="tcolL">
+          <div>
+            <label class="fl">Type a password to test</label>
+            <div style="display:flex;gap:8px">
+              <input id="pw-input" class="field" type="text" placeholder="try: sunshine  →  then: Sunsh1ne!  →  then a long phrase" autocomplete="off" spellcheck="false">
+            </div>
+          </div>
+          <div>
+            <label class="fl">Who is guessing? (attempts per second)</label>
+            <div class="seg" id="pw-speed">
+              <button data-rate="1000" data-name="Someone at a keyboard">Manual</button>
+              <button data-rate="10000000000" class="on" data-name="A cracking PC">Cracking PC</button>
+              <button data-rate="100000000000000" data-name="A nation-state cluster">Nation-state</button>
+            </div>
+          </div>
+          <div>
+            <label class="fl">Or load an example</label>
+            <div class="chiprow" id="pw-examples">
+              <span class="chip" data-pw="password" style="cursor:pointer">password</span>
+              <span class="chip" data-pw="Summer2024" style="cursor:pointer">Summer2024</span>
+              <span class="chip" data-pw="Tr0ub4dor&amp;3" style="cursor:pointer">Tr0ub4dor&amp;3</span>
+              <span class="chip green" data-pw="correct horse battery staple" style="cursor:pointer">a 4-word phrase</span>
+            </div>
+          </div>
+          <div class="callout" style="margin-top:2px"><div class="cl-k">The lesson</div><div class="cl-t">Each extra character multiplies the guesses an attacker must make. A long, ordinary phrase beats a short "complex" password — the same reason a longer <b>encryption key</b> is harder to break.</div></div>
+        </div>
+        <div class="tcolR">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:7px"><span class="fl" style="margin:0">Strength</span><span id="pw-label" style="font-family:var(--mono);font-weight:700;font-size:14px;color:var(--faint)">—</span></div>
+            <div class="meter"><i id="pw-meter"></i></div>
+          </div>
+          <div class="readout"><div class="b">// estimated time to crack</div><div class="big" id="pw-time" style="margin:4px 0 2px">—</div><div style="color:#7fa2ce" id="pw-note">enter a password above</div></div>
+          <div class="card" style="padding:6px 16px">
+            <div class="kv"><span class="kk">Length</span><span class="vv" id="pw-length">0</span></div>
+            <div class="kv"><span class="kk">Character pool</span><span class="vv" id="pw-charset">0</span></div>
+            <div class="kv"><span class="kk">Entropy (bits)</span><span class="vv" id="pw-entropy">0</span></div>
+            <div class="kv"><span class="kk">Contains</span><span class="vv" id="pw-contains" style="font-size:13px">—</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Chapter 8 · § 8.1 · Live Tool</span><span class="tag"><span class="dot" style="background:#8CE3B6"></span>Interactive</span></div>
+</section>
+
+<!-- ========== 13 · MORE THREATS ========== -->
+<section class="slide" data-title="Ransomware, SQL injection, spyware">
+  <div class="eyebrow warn">The modern toolkit</div>
+  <h1 class="headline sm">Four threats you meet every day</h1>
+  <div class="slide-body">
+    <div class="grid g2" style="flex:1">
+      <div class="card feat threat"><h3><span class="ic">🔒</span>Ransomware</h3><p>Extorts payment by locking files or whole machines. <b>WannaCry</b> hit 150+ countries in 2017; in 2019, <b>22 Texas cities</b> were held hostage for millions. Arrives via bad attachments, links, or websites.</p></div>
+      <div class="card feat threat"><h3><span class="ic">💉</span>SQL injection</h3><p>Exploits web forms that don't <b>validate input</b>. A rogue database query slips through, letting an attacker read, plant code in, or move across systems — the exact method behind the Bulgaria hack later in this deck.</p></div>
+      <div class="card feat threat"><h3><span class="ic">👁</span>Spyware &amp; keyloggers</h3><p>Installs silently to watch web activity or record <b>every keystroke</b> — capturing passwords, card numbers, and account logins. The ZeuS Trojan used keylogging to drain bank accounts.</p></div>
+      <div class="card feat threat"><h3><span class="ic">📱</span>Mobile &amp; IoT</h3><p>Phones do anything a computer can, so they can be turned into botnet nodes. <b>IoT devices</b> — cameras, sensors — often run simple software with weak security, opening a new front for attacks.</p></div>
+    </div>
+  </div>
+  <div class="foot"><span>Chapter 8 · § 8.1</span><span class="tag" style="color:#C0402B"><span class="dot" style="background:var(--red)"></span>Threat toolkit</span></div>
+</section>
+
+<!-- ========== 14 · TOOL 2 · MALWARE IDENTIFIER ========== -->
+<section class="slide" data-title="TOOL · Malware Identifier">
+  <div style="display:flex;align-items:center;gap:14px">
+    <span class="badge-tool"><span class="live"></span>Live Tool 02</span>
+    <div class="eyebrow plain" style="color:var(--muted)">Can you name the threat from its behavior?</div>
+  </div>
+  <h1 class="headline sm" style="margin-top:12px">Malware Identifier</h1>
+  <div class="slide-body">
+    <div class="tool">
+      <div class="tool-bar"><div class="lamps"><i></i><i></i><i></i></div><div class="tt">threat-id · <b>read the clue, pick the category</b></div><div class="how" id="mi-progress">case 1 of 8</div></div>
+      <div class="tool-body col">
+        <div class="card" style="padding:18px 22px;background:linear-gradient(120deg,var(--blue-pale),#fff);border-left:4px solid var(--bdazzled);min-height:88px;display:flex;align-items:center">
+          <div><div class="lab" style="color:var(--bdazzled);margin-bottom:6px">Incident report</div><div id="mi-scenario" style="font-size:17px;line-height:1.5;color:var(--ink);font-weight:500">Loading…</div></div>
+        </div>
+        <div id="mi-options" class="grid g3" style="gap:11px">
+          <button class="btn ghost mi-opt" data-k="virus">Virus</button>
+          <button class="btn ghost mi-opt" data-k="worm">Worm</button>
+          <button class="btn ghost mi-opt" data-k="trojan">Trojan horse</button>
+          <button class="btn ghost mi-opt" data-k="ransomware">Ransomware</button>
+          <button class="btn ghost mi-opt" data-k="spyware">Spyware / keylogger</button>
+          <button class="btn ghost mi-opt" data-k="botnet">Botnet (DDoS)</button>
+        </div>
+        <div style="display:flex;align-items:center;gap:14px;margin-top:2px">
+          <div id="mi-feedback" style="flex:1;font-size:14.5px;line-height:1.45;color:var(--muted);min-height:40px;display:flex;align-items:center">Pick the category that best matches the report above.</div>
+          <div class="card" style="padding:10px 16px;text-align:center;flex:none"><div style="font-family:var(--mono);font-size:22px;font-weight:800;color:var(--bdazzled)" id="mi-score">0/0</div><div class="lab" style="font-size:10px">Score</div></div>
+          <button class="btn" id="mi-next" style="flex:none" disabled>Next case →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Chapter 8 · § 8.1 · Live Tool</span><span class="tag"><span class="dot" style="background:#8CE3B6"></span>Interactive</span></div>
+</section>
+
+<!-- ========== 15 · HACKERS · SPOOFING & SNIFFING ========== -->
+<section class="slide" data-title="Hackers, spoofing & sniffing">
+  <div class="eyebrow warn">Hackers &amp; computer crime</div>
+  <h1 class="headline sm">Hiding identity, listening in</h1>
+  <div class="slide-body">
+    <div class="grid g-32" style="flex:1">
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="def a"><div class="term">Spoofing</div><p>Misrepresenting identity with <b>fake email addresses</b> or by redirecting a link to a lookalike site. A convincing fake storefront can collect real orders — stealing both business and customer data.</p></div>
+        <div class="def a"><div class="term">Sniffing</div><p>An <b>eavesdropping program</b> that monitors traffic on a network. Legitimately it spots trouble; criminally it lifts email, files, and confidential reports from anywhere on the wire.</p></div>
+      </div>
+      <div class="card" style="padding:20px;display:flex;flex-direction:column;justify-content:center">
+        <div class="lab" style="margin-bottom:10px">A hacker, defined</div>
+        <div style="font-size:15px;line-height:1.55;color:var(--ink)">An individual who intends to gain <b style="color:var(--bdazzled)">unauthorized access</b> by finding weaknesses in a system's protections. Activity has broadened well beyond intrusion:</div>
+        <div class="chiprow" style="margin-top:14px"><span class="chip red">Theft of goods</span><span class="chip red">Theft of information</span><span class="chip red">System damage</span><span class="chip red">Cybervandalism</span></div>
+        <div style="font-size:12.5px;color:var(--muted);margin-top:12px;line-height:1.45"><b>Cybervandalism</b> = the intentional disruption, defacement, or destruction of a website or system.</div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Chapter 8 · § 8.1</span><span class="tag" style="color:#C0402B"><span class="dot" style="background:var(--red)"></span>Hacker tactics</span></div>
+</section>
+
+<!-- ========== 16 · DOS / DDOS / BOTNETS ========== -->
+<section class="slide" data-title="DoS, DDoS & botnets">
+  <div class="eyebrow warn">Overwhelming the target</div>
+  <h1 class="headline sm">Denial-of-service and the botnet army</h1>
+  <div class="slide-body">
+    <div class="grid g3" style="flex:1">
+      <div class="card feat threat"><h3><span class="ic">🌊</span>DoS attack</h3><p>Floods a server with thousands of false requests until it can't answer <b>legitimate</b> ones. It rarely steals data — but it shuts the site down, and for e-commerce that means lost sales.</p></div>
+      <div class="card feat threat"><h3><span class="ic">🌐</span>DDoS attack</h3><p>The <b>distributed</b> version: the flood comes from many machines at once, from many launch points, making it far harder to block or trace.</p></div>
+      <div class="card feat threat"><h3><span class="ic">🤖</span>Botnet</h3><p>Thousands of <b>zombie</b> PCs infected without their owners' knowledge, obeying a master. Botnets deliver <b>90% of spam</b> and <b>80% of malware</b>.</p></div>
+    </div>
+    <div class="callout a" style="margin-top:16px"><div class="cl-k">Case file · Mirai, October 2016</div><div class="cl-t">The Mirai botnet infected internet-connected cameras and other IoT devices, then aimed them at <b>Dyn</b>, a DNS provider. The flood took down Twitter, Netflix, Spotify, GitHub, Etsy, and more — from hijacked <b>security cameras</b>.</div></div>
+  </div>
+  <div class="foot"><span>Chapter 8 · § 8.1</span><span class="tag" style="color:#C0402B"><span class="dot" style="background:var(--red)"></span>DoS · DDoS · botnets</span></div>
+</section>
+
+<!-- ========== 17 · TOOL 3 · BOTNET DDoS SIMULATOR ========== -->
+<section class="slide" data-title="TOOL · Botnet DDoS Simulator">
+  <div style="display:flex;align-items:center;gap:14px">
+    <span class="badge-tool"><span class="live"></span>Live Tool 03</span>
+    <div class="eyebrow plain" style="color:var(--muted)">Watch a server drown under a distributed flood</div>
+  </div>
+  <h1 class="headline sm" style="margin-top:12px">Botnet DDoS Simulator</h1>
+  <div class="slide-body">
+    <div class="tool">
+      <div class="tool-bar"><div class="lamps"><i></i><i></i><i></i></div><div class="tt">ddos-sim · <b>recruit zombies, then launch the attack</b></div><div class="how" id="ddos-status">status: idle</div></div>
+      <div class="tool-body">
+        <div style="flex:1.55;min-width:0;display:flex;flex-direction:column;gap:10px">
+          <div class="card" style="padding:8px;background:#0f2340;border-color:#1c3b63;overflow:hidden"><canvas id="ddos-canvas" width="660" height="330" style="width:100%;height:auto;display:block;border-radius:8px"></canvas></div>
+        </div>
+        <div class="tcolR" style="flex:1">
+          <div>
+            <label class="fl">Zombies in the botnet: <span id="ddos-count" style="color:var(--bdazzled);font-family:var(--mono)">0</span></label>
+            <input id="ddos-bots" type="range" min="0" max="60" value="0" step="1">
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn red" id="ddos-launch" style="flex:1">Launch attack</button>
+            <button class="btn ghost" id="ddos-reset">Reset</button>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px"><span class="fl" style="margin:0">Server load</span><span id="ddos-loadpct" style="font-family:var(--mono);font-weight:700;font-size:13px;color:var(--green)">0%</span></div>
+            <div class="meter"><i id="ddos-load" style="background:var(--green)"></i></div>
+          </div>
+          <div class="card" style="padding:6px 16px">
+            <div class="kv"><span class="kk">Legit requests served</span><span class="vv g" id="ddos-legit">0</span></div>
+            <div class="kv"><span class="kk">Legit requests dropped</span><span class="vv r" id="ddos-dropped">0</span></div>
+          </div>
+          <div class="callout a" style="padding:12px 15px"><div class="cl-t" style="font-size:13px">Few zombies: the server absorbs the load. Add enough and load hits <b>100%</b> — real customers get <b>dropped</b>. That denial of service is the whole point of the attack.</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Chapter 8 · § 8.1 · Live Tool</span><span class="tag"><span class="dot" style="background:#8CE3B6"></span>Interactive</span></div>
+</section>
+
+<!-- ========== 18 · COMPUTER CRIME (TABLE 8.2) ========== -->
+<section class="slide" data-title="Table 8.2 — Computer crime">
+  <div class="eyebrow warn">Table 8.2 · Two roles in a crime</div>
+  <h1 class="headline sm">The computer as target — or as weapon</h1>
+  <div class="slide-body">
+    <div class="grid g2" style="flex:1">
+      <div class="card" style="padding:20px 22px;border-top:3px solid var(--red)">
+        <div class="lab" style="color:#C0402B;margin-bottom:12px">Computers as the target</div>
+        <ul class="bul a" style="gap:8px">
+          <li>Breaching the confidentiality of protected data</li>
+          <li>Accessing a computer system without authority</li>
+          <li>Accessing a protected computer to commit fraud</li>
+          <li>Causing damage to a protected computer, deliberately or by negligence</li>
+          <li>Transmitting code (a virus, worm) that harms a computer</li>
+          <li>Threatening to cause damage to a protected computer</li>
+        </ul>
+      </div>
+      <div class="card" style="padding:20px 22px;border-top:3px solid var(--amber)">
+        <div class="lab" style="color:#B96B14;margin-bottom:12px">Computers as the instrument</div>
+        <ul class="bul" style="gap:8px">
+          <li>Theft of trade secrets</li>
+          <li>Unauthorized copying of software or intellectual property (music, video)</li>
+          <li>Schemes to defraud</li>
+          <li>Using email or messaging for threats or harassment</li>
+          <li>Intentionally intercepting electronic communication</li>
+          <li>Illegally accessing stored electronic communications, including email</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:16px"><div class="cl-k">Scale</div><div class="cl-t">Exact losses are unknown — many firms are reluctant to report crimes that involve employees — but <b>computer crime is a multibillion-dollar problem</b> growing every year.</div></div>
+  </div>
+  <div class="foot"><span>Chapter 8 · § 8.1</span><span class="tag" style="color:#C0402B"><span class="dot" style="background:var(--red)"></span>Computer crime</span></div>
+</section>
+
+<!-- ========== 19 · IDENTITY THEFT & PHISHING ========== -->
+<section class="slide" data-title="Identity theft & phishing">
+  <div class="eyebrow warn">The most lucrative crime</div>
+  <h1 class="headline sm">Identity theft and its favorite tool: phishing</h1>
+  <div class="slide-body">
+    <div class="grid g-23" style="flex:1">
+      <div class="def a" style="display:flex;flex-direction:column;justify-content:center"><div class="term">Identity theft</div><p>Stealing key pieces of personal information — Social Security numbers, driver's-license or card numbers — to <b>impersonate someone else</b>, obtain credit, or drain accounts.</p></div>
+      <div class="grid g2" style="gap:12px">
+        <div class="card feat threat" style="padding:15px 17px"><h3 style="font-size:16px"><span class="ic">🎣</span>Phishing</h3><p style="font-size:13px">Fake but legit-looking emails or sites that ask users to hand over confidential data.</p></div>
+        <div class="card feat threat" style="padding:15px 17px"><h3 style="font-size:16px"><span class="ic">🎯</span>Spear phishing</h3><p style="font-size:13px">Targeted messages using personal details to look like they come from someone you trust.</p></div>
+        <div class="card feat threat" style="padding:15px 17px"><h3 style="font-size:16px"><span class="ic">📶</span>Evil twins</h3><p style="font-size:13px">Fake Wi-Fi hotspots that look real, capturing anything you type while connected.</p></div>
+        <div class="card feat threat" style="padding:15px 17px"><h3 style="font-size:16px"><span class="ic">🧭</span>Pharming</h3><p style="font-size:13px">Silently redirects you to a bogus site <b>even when you type the correct address</b>.</p></div>
+      </div>
+    </div>
+    <div class="callout a" style="margin-top:16px"><div class="cl-k">Why it works</div><div class="cl-t">These attacks target the <b>person</b>, not the machine. No firewall stops a user who volunteers their password — which is why the next tool trains the eye to spot the fake.</div></div>
+  </div>
+  <div class="foot"><span>Chapter 8 · § 8.1</span><span class="tag" style="color:#C0402B"><span class="dot" style="background:var(--red)"></span>Social attacks</span></div>
+</section>
+
+<!-- ========== 20 · TOOL 4 · PHISHING INSPECTOR ========== -->
+<section class="slide" data-title="TOOL · Phishing Inspector">
+  <div style="display:flex;align-items:center;gap:14px">
+    <span class="badge-tool"><span class="live"></span>Live Tool 04</span>
+    <div class="eyebrow plain" style="color:var(--muted)">Real email or a trap? Make the call, then see the tells</div>
+  </div>
+  <h1 class="headline sm" style="margin-top:12px">Phishing Inspector</h1>
+  <div class="slide-body">
+    <div class="tool">
+      <div class="tool-bar"><div class="lamps"><i></i><i></i><i></i></div><div class="tt">inbox-scan · <b>inspect the message, then judge it</b></div><div class="how" id="pi-progress">message 1 of 5</div></div>
+      <div class="tool-body">
+        <div style="flex:1.5;min-width:0">
+          <div class="mailcard" id="pi-email"><div style="padding:20px">Loading…</div></div>
+        </div>
+        <div class="tcolR" style="flex:1">
+          <div style="display:flex;gap:8px">
+            <button class="btn red" id="pi-phish" style="flex:1">🎣 Phishing</button>
+            <button class="btn green" id="pi-legit" style="flex:1">✓ Looks legit</button>
+          </div>
+          <div id="pi-feedback" class="card" style="padding:14px 16px;font-size:14px;line-height:1.5;color:var(--muted);min-height:56px;display:flex;align-items:center">Read the message on the left, then make your call.</div>
+          <div id="pi-flags" style="display:none"></div>
+          <div style="display:flex;align-items:center;gap:12px;margin-top:auto">
+            <div class="card" style="padding:9px 15px;text-align:center;flex:none"><div style="font-family:var(--mono);font-size:20px;font-weight:800;color:var(--bdazzled)" id="pi-score">0/0</div><div class="lab" style="font-size:10px">Score</div></div>
+            <button class="btn" id="pi-next" style="flex:1" disabled>Next message →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Chapter 8 · § 8.1 · Live Tool</span><span class="tag"><span class="dot" style="background:#8CE3B6"></span>Interactive</span></div>
+</section>
+
+<!-- ========== 21 · TABLE 8.3 DATA BREACHES ========== -->
+<section class="slide" data-title="Table 8.3 — Major data breaches">
+  <div class="eyebrow warn">Table 8.3 · When the vault opens</div>
+  <h1 class="headline sm">Breaches now run to the hundreds of millions</h1>
+  <div class="slide-body">
+    <div class="grid g-32" style="flex:1">
+      <table class="tbl z">
+        <thead><tr><th>Organization</th><th>Year</th><th class="num">Records exposed</th></tr></thead>
+        <tbody>
+          <tr><td><b>Yahoo</b></td><td>2013–14</td><td class="num">3,000,000,000</td></tr>
+          <tr><td><b>Marriott / Starwood</b></td><td>2018</td><td class="num">500,000,000</td></tr>
+          <tr><td><b>Equifax</b></td><td>2017</td><td class="num">147,000,000</td></tr>
+          <tr><td><b>Facebook</b> (Cambridge Analytica)</td><td>2018</td><td class="num">87,000,000</td></tr>
+          <tr><td><b>Uber</b></td><td>2016</td><td class="num">57,000,000</td></tr>
+        </tbody>
+      </table>
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="def"><div class="term" style="font-size:18px">Data breach</div><p style="font-size:14px">An incident where sensitive, protected data is copied, viewed, or stolen by an unauthorized party.</p></div>
+        <div class="callout a" style="padding:14px 16px"><div class="cl-t" style="font-size:13.5px">Most U.S. states now require companies to <b>notify</b> affected individuals. Regulations such as <b>GDPR</b> add heavy fines — raising the business cost of weak security.</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Chapter 8 · § 8.1</span><span class="tag" style="color:#C0402B"><span class="dot" style="background:var(--red)"></span>Data breaches</span></div>
+</section>
+
+<!-- ========== 22 · CYBERWARFARE & CLICK FRAUD ========== -->
+<section class="slide" data-title="Cyberwarfare & click fraud">
+  <div class="eyebrow warn">State actors &amp; ad fraud</div>
+  <h1 class="headline sm">From national sabotage to fake clicks</h1>
+  <div class="slide-body">
+    <div class="grid g2" style="flex:1">
+      <div class="card feat threat"><h3><span class="ic">⚔</span>Cyberwarfare</h3><p>State-sponsored activity to <b>penetrate another nation's</b> computers or networks to cause damage or disruption. <b>Stuxnet</b> — widely attributed to the U.S. and Israel — physically destroyed centrifuges in Iran's nuclear program by attacking their industrial controllers.</p></div>
+      <div class="card feat threat"><h3><span class="ic">🖱</span>Click fraud</h3><p>When a program or person fraudulently clicks an online ad <b>without any intention of buying</b>. It drains advertisers' budgets and inflates a publisher's revenue. A serious problem for Google and other pay-per-click networks — some studies suspect a large share of ad clicks are fraudulent.</p></div>
+    </div>
+    <div class="callout" style="margin-top:16px"><div class="cl-k">Why it matters for business</div><div class="cl-t">Cyberwarfare targets the <b>critical infrastructure</b> — power, finance, transport — that companies depend on, while click fraud attacks the <b>digital advertising</b> economy directly.</div></div>
+  </div>
+  <div class="foot"><span>Chapter 8 · § 8.1</span><span class="tag" style="color:#C0402B"><span class="dot" style="background:var(--red)"></span>Cyberwarfare</span></div>
+</section>
+
+<!-- ========== 23 · INTERNAL THREATS ========== -->
+<section class="slide" data-title="Internal threats & social engineering">
+  <div class="eyebrow warn">The threat inside</div>
+  <h1 class="headline sm">The biggest risk may already have a badge</h1>
+  <div class="slide-body">
+    <div class="grid g-23" style="flex:1">
+      <div class="card" style="padding:22px;display:flex;flex-direction:column;justify-content:center">
+        <div class="stat" style="padding:0"><div class="n amber">Insiders</div></div>
+        <div style="font-size:14.5px;line-height:1.55;color:var(--ink);margin-top:12px">We often picture threats as coming from outside, but company <b style="color:var(--bdazzled)">insiders</b> pose serious risks. Employees have access to <b>privileged information</b>, and with sloppy internal security they can roam systems leaving no trace. Studies find many breaches trace to simple <b>user error</b>.</div>
+      </div>
+      <div class="def a" style="display:flex;flex-direction:column;justify-content:center">
+        <div class="term">Social engineering</div>
+        <p>Tricking employees into <b>revealing their passwords</b> or access by pretending to be a legitimate member of the company who needs information. An attacker who can talk their way past a person doesn't need to defeat any technology.</p>
+        <div class="chiprow" style="margin-top:14px"><span class="chip red">Impersonation</span><span class="chip red">Pretexting</span><span class="chip red">Fake IT support</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Chapter 8 · § 8.1</span><span class="tag" style="color:#C0402B"><span class="dot" style="background:var(--red)"></span>Insider risk</span></div>
+</section>
+
+<!-- ========== 24 · SOFTWARE VULNERABILITY ========== -->
+<section class="slide" data-title="Software vulnerability & patches">
+  <div class="eyebrow warn">Flaws in the code itself</div>
+  <h1 class="headline sm">Bugs, zero-days, and the patch treadmill</h1>
+  <div class="slide-body">
+    <div class="grid g3" style="flex:1">
+      <div class="card feat threat" style="display:flex;flex-direction:column"><h3><span class="ic">🐞</span>Bugs</h3><p>Commercial software contains flaws that create both performance problems and security holes. A large program can hide <b>thousands of defects</b> — hidden bugs are effectively impossible to eliminate entirely.</p></div>
+      <div class="card feat threat" style="display:flex;flex-direction:column"><h3><span class="ic">⏱</span>Zero-day vulnerability</h3><p>A hole discovered and <b>exploited before</b> the vendor knows about it or can issue a fix. Defenders have "zero days" of warning, so these are especially dangerous.</p></div>
+      <div class="card feat safe" style="display:flex;flex-direction:column"><h3><span class="ic">🩹</span>Patches</h3><p>Small pieces of software vendors release to <b>repair flaws</b>. <b>Patch management</b> keeps every system current — but with so many devices, patches can arrive faster than they can be applied.</p></div>
+    </div>
+    <div class="callout a" style="margin-top:16px"><div class="cl-k">The gap that attackers live in</div><div class="cl-t">Between a flaw's discovery and a patch's installation lies a <b>window of exposure</b>. The larger and more complex the software estate, the longer that window tends to stay open.</div></div>
+  </div>
+  <div class="foot"><span>Chapter 8 · § 8.1</span><span class="tag" style="color:#C0402B"><span class="dot" style="background:var(--red)"></span>Software flaws</span></div>
+</section>
+
+<!-- ========== 25 · CASE · MELTDOWN & SPECTRE ========== -->
+<section class="slide" data-title="Case — Meltdown & Spectre">
+  <div class="eyebrow warn">Case study · A flaw in the silicon</div>
+  <h1 class="headline sm">Meltdown &amp; Spectre: the bug beneath the software</h1>
+  <div class="slide-body">
+    <div class="grid g-32" style="flex:1">
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="card" style="padding:18px 20px"><div style="font-size:14.5px;line-height:1.55;color:var(--ink)">In 2018, researchers revealed two flaws — <b>Meltdown</b> and <b>Spectre</b> — not in an app but in the <b>processors themselves</b> from Intel, AMD, and ARM. They abused "speculative execution," a speed trick chips use to guess ahead, to <b>read protected memory</b>: passwords, keys, and private data from other programs.</div></div>
+        <div class="card" style="padding:18px 20px"><div style="font-size:14.5px;line-height:1.55;color:var(--ink)">Because the flaw lived in <b>hardware</b>, it touched nearly <b>every computer, phone, and cloud server</b> built over two decades. Software patches helped — but some <b>slowed performance</b>, and a full fix required new chip designs.</div></div>
+      </div>
+      <div class="grid" style="grid-template-columns:1fr;gap:12px">
+        <div class="card stat" style="border-left:4px solid var(--red)"><div class="n red">~20 yrs</div><div class="l">of processors carried the vulnerable design</div></div>
+        <div class="card stat" style="border-left:4px solid var(--amber)"><div class="n amber">3 vendors</div><div class="l">Intel, AMD, and ARM chips all affected</div></div>
+        <div class="card" style="padding:14px 16px"><div class="lab" style="color:var(--bdazzled);margin-bottom:5px">The lesson</div><div style="font-size:12.5px;color:var(--muted);line-height:1.45">Security depends on <b>every layer</b> — even the hardware you can't patch with a download.</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Chapter 8 · § 8.1 · Case</span><span class="tag" style="color:#C0402B"><span class="dot" style="background:var(--red)"></span>Meltdown &amp; Spectre</span></div>
+</section>
+
+<!-- ========== 26 · DIVIDER 8-2 ========== -->
+<section class="slide divider" data-title="§ 8-2 · Business value of security">
+  <div class="dv-inner">
+    <div class="reticle"><span class="corner c1"></span><span class="corner c2"></span><span class="corner c3"></span><span class="corner c4"></span><div class="num">8.2</div></div>
+    <div class="dv-eyebrow">Objective Two</div>
+    <h2 class="dv-title">What is the business value of security and control?</h2>
+    <p class="dv-sub">Security isn't only a technical concern — it's a financial and legal one. Inadequate controls create real liability, and the law increasingly requires companies to protect the data they hold.</p>
+    <div class="dv-list"><span class="chip">Liability</span><span class="chip">Regulation</span><span class="chip">Electronic evidence</span><span class="chip">Forensics</span></div>
+  </div>
+  <div class="dv-foot">SECTION 02 // 05 · the economics &amp; law of protection</div>
+</section>
+
+<!-- ========== 27 · BUSINESS VALUE ========== -->
+<section class="slide" data-title="Business value of security">
+  <div class="eyebrow">Why it pays to protect</div>
+  <h1 class="headline sm">Weak security is a balance-sheet problem</h1>
+  <div class="slide-body">
+    <div class="grid g-32" style="flex:1">
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="card" style="padding:18px 20px"><div style="font-size:14.5px;line-height:1.55;color:var(--ink)">Firms hold hugely valuable information assets — financial records, trade secrets, and personal data on customers and employees. A breach doesn't just leak data; it triggers <b>legal liability, lost business, and lasting reputational damage</b>. Sound security and control can be the difference between recovering and going under.</div></div>
+        <div class="callout"><div class="cl-k">Case in point · Target</div><div class="cl-t">The 2013 Target breach exposed <b>40 million</b> payment cards and personal data on some <b>70 million</b> people, leading to an <b>$18.5M</b> multistate settlement plus vast cleanup, legal, and reputation costs.</div></div>
+      </div>
+      <div class="grid" style="grid-template-columns:1fr;gap:12px">
+        <div class="card stat" style="border-left:4px solid var(--red)"><div class="n red">40M</div><div class="l">payment cards exposed in the Target breach</div></div>
+        <div class="card stat" style="border-left:4px solid var(--amber)"><div class="n amber">$18.5M</div><div class="l">multistate settlement — a fraction of total cost</div></div>
+        <div class="card stat" style="border-left:4px solid var(--bdazzled)"><div class="n">Trust</div><div class="l">once lost, the hardest asset to rebuild</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Chapter 8 · § 8.2</span><span class="tag"><span class="dot"></span>Business value</span></div>
+</section>
+
+<!-- ========== 28 · LEGAL & REGULATORY ========== -->
+<section class="slide" data-title="HIPAA, GLBA & Sarbanes-Oxley">
+  <div class="eyebrow">Legal &amp; regulatory requirements</div>
+  <h1 class="headline sm">Three laws that make security mandatory</h1>
+  <div class="slide-body">
+    <div class="grid g3" style="flex:1">
+      <div class="card feat" style="display:flex;flex-direction:column"><h3><span class="ic">🏥</span>HIPAA</h3><p>The Health Insurance Portability and Accountability Act sets rules for the <b>security and privacy of medical records</b>, with procedures for retaining and protecting patient data.</p><span class="chip" style="margin-top:auto;align-self:flex-start">Healthcare data</span></div>
+      <div class="card feat" style="display:flex;flex-direction:column"><h3><span class="ic">🏦</span>Gramm-Leach-Bliley</h3><p>Requires <b>financial institutions</b> to ensure the security and confidentiality of customer data — stored securely, and protected in transit.</p><span class="chip" style="margin-top:auto;align-self:flex-start">Financial data</span></div>
+      <div class="card feat" style="display:flex;flex-direction:column"><h3><span class="ic">📊</span>Sarbanes-Oxley</h3><p>Makes management responsible for the <b>accuracy and integrity of financial information</b> — which means protecting the systems that produce and store it.</p><span class="chip" style="margin-top:auto;align-self:flex-start">Public companies</span></div>
+    </div>
+    <div class="callout" style="margin-top:16px"><div class="cl-k">The common thread</div><div class="cl-t">Each law turns data protection into a <b>legal obligation</b>. Security and control are no longer optional best practice — for regulated firms, they are the law.</div></div>
+  </div>
+  <div class="foot"><span>Chapter 8 · § 8.2</span><span class="tag"><span class="dot"></span>Compliance</span></div>
+</section>
+
+<!-- ========== 29 · ELECTRONIC EVIDENCE & FORENSICS ========== -->
+<section class="slide" data-title="Electronic evidence & forensics">
+  <div class="eyebrow">When data goes to court</div>
+  <h1 class="headline sm">Electronic evidence &amp; computer forensics</h1>
+  <div class="slide-body">
+    <div class="grid g2" style="flex:1">
+      <div class="def" style="display:flex;flex-direction:column;justify-content:center"><div class="term">Electronic evidence</div><p>Much of today's legal evidence — for fraud, theft, or misconduct — exists only in <b>digital form</b>: data on storage devices, email, instant messages, and e-commerce transactions. Courts require firms to <b>preserve and produce</b> it, so a sound records-retention policy matters.</p></div>
+      <div class="def a" style="display:flex;flex-direction:column;justify-content:center"><div class="term">Computer forensics</div><p>The scientific <b>collection, examination, authentication, preservation, and analysis</b> of data held on computer storage media, so it can serve as valid evidence in court. It includes recovering <b>ambient data</b> — deleted or hidden files the user never meant to leave behind.</p></div>
+    </div>
+    <div class="callout" style="margin-top:16px"><div class="cl-k">Build it in early</div><div class="cl-t">Awareness of forensic requirements should be <b>designed into</b> a firm's contingency planning — not scrambled together after an incident, when evidence may already be lost.</div></div>
+  </div>
+  <div class="foot"><span>Chapter 8 · § 8.2</span><span class="tag"><span class="dot"></span>Forensics</span></div>
+</section>
+
+<!-- ========== 30 · DIVIDER 8-3 ========== -->
+<section class="slide divider" data-title="§ 8-3 · A framework for control">
+  <div class="dv-inner">
+    <div class="reticle"><span class="corner c1"></span><span class="corner c2"></span><span class="corner c3"></span><span class="corner c4"></span><div class="num">8.3</div></div>
+    <div class="dv-eyebrow">Objective Three</div>
+    <h2 class="dv-title">What are the components of an organizational framework for security and control?</h2>
+    <p class="dv-sub">Technology alone can't secure a business. It takes controls, a clear-eyed assessment of risk, written policy, plans for staying running, and auditing to prove it all works.</p>
+    <div class="dv-list"><span class="chip">Controls</span><span class="chip">Risk assessment</span><span class="chip">Policy &amp; access</span><span class="chip">Continuity</span><span class="chip">Auditing</span></div>
+  </div>
+  <div class="dv-foot">SECTION 03 // 05 · the management framework</div>
+</section>
+
+<!-- ========== 31 · GENERAL VS APPLICATION CONTROLS ========== -->
+<section class="slide" data-title="Table 8.4 — General controls">
+  <div class="eyebrow">Table 8.4 · Two families of controls</div>
+  <h1 class="headline sm">General controls vs. application controls</h1>
+  <div class="slide-body">
+    <div class="grid g-32" style="flex:1">
+      <div class="card" style="padding:18px 22px">
+        <div class="lab" style="color:var(--bdazzled);margin-bottom:10px">General controls — govern the whole IT environment</div>
+        <div class="rows" style="gap:9px">
+          <div class="row"><span class="k">SW</span><div class="t"><b>Software controls</b> <span class="m">— monitor system software, prevent unauthorized access.</span></div></div>
+          <div class="row"><span class="k">HW</span><div class="t"><b>Hardware controls</b> <span class="m">— physically secure equipment, check for malfunction.</span></div></div>
+          <div class="row"><span class="k">OPS</span><div class="t"><b>Computer operations controls</b> <span class="m">— oversee how jobs and backups are run.</span></div></div>
+          <div class="row"><span class="k">DATA</span><div class="t"><b>Data security controls</b> <span class="m">— protect data from unauthorized change or access.</span></div></div>
+          <div class="row"><span class="k">IMPL</span><div class="t"><b>Implementation controls</b> <span class="m">— audit the systems-development process.</span></div></div>
+          <div class="row"><span class="k">ADMIN</span><div class="t"><b>Administrative controls</b> <span class="m">— formalize standards, rules, and procedures.</span></div></div>
+        </div>
+      </div>
+      <div class="def a" style="display:flex;flex-direction:column;justify-content:center">
+        <div class="term">Application controls</div>
+        <p>Controls <b>specific to each application</b> — payroll, order processing — that ensure only authorized data is completely and accurately processed. They fall into three stages: <b>input, processing, and output</b>.</p>
+        <div class="chiprow" style="margin-top:14px"><span class="chip green">Input</span><span class="chip green">Processing</span><span class="chip green">Output</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Chapter 8 · § 8.3</span><span class="tag"><span class="dot"></span>Controls</span></div>
+</section>
+
+<!-- ========== 32 · APPLICATION CONTROLS DETAIL ========== -->
+<section class="slide" data-title="Application controls in detail">
+  <div class="eyebrow">Input · processing · output</div>
+  <h1 class="headline sm">Guarding data at every stage</h1>
+  <div class="slide-body">
+    <div class="flow" style="flex:1;align-items:stretch">
+      <div class="card" style="flex:1;padding:20px;display:flex;flex-direction:column"><div class="ico g" style="margin-bottom:12px">1</div><div style="font-size:17px;font-weight:800;color:var(--ink)">Input controls</div><p style="font-size:13.5px;color:var(--muted);line-height:1.5;margin-top:8px">Check data for <b style="color:#1E7A54">accuracy and completeness</b> as it enters. Includes input authorization, data conversion checks, edit checks, and error handling.</p></div>
+      <div style="display:flex;align-items:center"><span class="arr">→</span></div>
+      <div class="card" style="flex:1;padding:20px;display:flex;flex-direction:column"><div class="ico g" style="margin-bottom:12px">2</div><div style="font-size:17px;font-weight:800;color:var(--ink)">Processing controls</div><p style="font-size:13.5px;color:var(--muted);line-height:1.5;margin-top:8px">Confirm data stays <b style="color:#1E7A54">complete and accurate</b> during updating — for example, run and control totals that must reconcile.</p></div>
+      <div style="display:flex;align-items:center"><span class="arr">→</span></div>
+      <div class="card" style="flex:1;padding:20px;display:flex;flex-direction:column"><div class="ico g" style="margin-bottom:12px">3</div><div style="font-size:17px;font-weight:800;color:var(--ink)">Output controls</div><p style="font-size:13.5px;color:var(--muted);line-height:1.5;margin-top:8px">Ensure results are <b style="color:#1E7A54">accurate, complete, and properly distributed</b> — reaching only the people authorized to receive them.</p></div>
+    </div>
+    <div class="callout" style="margin-top:16px"><div class="cl-k">The goal</div><div class="cl-t">Together these guarantee that from keyboard to report, only <b>authorized, valid data</b> flows through the system — completely and accurately.</div></div>
+  </div>
+  <div class="foot"><span>Chapter 8 · § 8.3</span><span class="tag"><span class="dot"></span>Application controls</span></div>
+</section>
+
+<!-- ========== 33 · RISK ASSESSMENT (TABLE 8.5) ========== -->
+<section class="slide" data-title="Table 8.5 — Risk assessment">
+  <div class="eyebrow">Table 8.5 · Deciding what to protect first</div>
+  <h1 class="headline sm">Risk assessment puts a number on danger</h1>
+  <div class="slide-body">
+    <div class="def" style="margin-bottom:16px"><div class="term" style="font-size:18px">Risk assessment</div><p style="font-size:14px">Determines the <b>level of risk</b> to the firm if a specific activity or process is not properly controlled — weighing the <b>probability</b> of a problem against its <b>potential loss</b>.</p></div>
+    <table class="tbl z">
+      <thead><tr><th>Exposure</th><th class="num">Probability</th><th class="num">Loss range (average)</th><th class="num">Expected annual loss</th></tr></thead>
+      <tbody>
+        <tr><td><b>Power failure</b></td><td class="num">30%</td><td class="num">$5,000 – $200,000 ($102,500)</td><td class="num" style="color:#C0402B;font-weight:800">$30,750</td></tr>
+        <tr><td><b>Embezzlement</b></td><td class="num">5%</td><td class="num">$1,000 – $50,000 ($25,500)</td><td class="num">$1,275</td></tr>
+        <tr><td><b>User error</b></td><td class="num">98%</td><td class="num">$200 – $40,000 ($20,100)</td><td class="num">$19,698</td></tr>
+      </tbody>
+    </table>
+    <div class="callout" style="margin-top:16px"><div class="cl-k">How to read it</div><div class="cl-t">Average loss × probability = <b>expected annual loss</b>. Power failure tops the list here — so controls and budget should target it first. Try the live calculator next to change the numbers yourself.</div></div>
+  </div>
+  <div class="foot"><span>Chapter 8 · § 8.3</span><span class="tag"><span class="dot"></span>Risk assessment</span></div>
+</section>
+
+<!-- ========== 34 · TOOL 5 · RISK ASSESSMENT CALCULATOR ========== -->
+<section class="slide" data-title="TOOL · Risk Assessment Calculator">
+  <div style="display:flex;align-items:center;gap:14px">
+    <span class="badge-tool"><span class="live"></span>Live Tool 05</span>
+    <div class="eyebrow plain" style="color:var(--muted)">Change the odds and losses — watch priorities shift</div>
+  </div>
+  <h1 class="headline sm" style="margin-top:12px">Risk Assessment Calculator</h1>
+  <div class="slide-body">
+    <div class="tool">
+      <div class="tool-bar"><div class="lamps"><i></i><i></i><i></i></div><div class="tt">risk-calc · <b>edit the blue fields — totals update live</b></div><div class="how">expected annual loss = probability × average loss</div></div>
+      <div class="tool-body col">
+        <table class="tbl z" id="rac-table">
+          <thead><tr><th style="width:26%">Exposure</th><th style="width:16%">Probability %</th><th style="width:19%">Min loss $</th><th style="width:19%">Max loss $</th><th class="num">Avg loss</th><th class="num">Annual loss</th></tr></thead>
+          <tbody>
+            <tr data-row><td><b>Power failure</b></td><td><input class="tin rac-prob" type="number" value="30" min="0" max="100"></td><td><input class="tin rac-min" type="number" value="5000" min="0"></td><td><input class="tin rac-max" type="number" value="200000" min="0"></td><td class="num rac-avg">—</td><td class="num rac-ale">—</td></tr>
+            <tr data-row><td><b>Embezzlement</b></td><td><input class="tin rac-prob" type="number" value="5" min="0" max="100"></td><td><input class="tin rac-min" type="number" value="1000" min="0"></td><td><input class="tin rac-max" type="number" value="50000" min="0"></td><td class="num rac-avg">—</td><td class="num rac-ale">—</td></tr>
+            <tr data-row><td><b>User error</b></td><td><input class="tin rac-prob" type="number" value="98" min="0" max="100"></td><td><input class="tin rac-min" type="number" value="200" min="0"></td><td><input class="tin rac-max" type="number" value="40000" min="0"></td><td class="num rac-avg">—</td><td class="num rac-ale">—</td></tr>
+          </tbody>
+        </table>
+        <div style="display:flex;align-items:center;gap:16px;margin-top:2px">
+          <div class="readout" style="flex:1;display:flex;align-items:center;justify-content:space-between;padding:12px 18px"><span class="b">// highest-priority risk</span><span class="big" id="rac-top" style="font-size:18px">—</span></div>
+          <div class="card" style="padding:10px 18px;text-align:center;flex:none"><div class="lab" style="font-size:10px">Total expected annual loss</div><div style="font-family:var(--mono);font-size:22px;font-weight:800;color:var(--bdazzled)" id="rac-total">—</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Chapter 8 · § 8.3 · Live Tool</span><span class="tag"><span class="dot" style="background:#8CE3B6"></span>Interactive</span></div>
+</section>
+
+<!-- ========== 35 · SECURITY POLICY & AUP ========== -->
+<section class="slide" data-title="Security policy & AUP">
+  <div class="eyebrow">Writing the rules down</div>
+  <h1 class="headline sm">Policy turns intent into practice</h1>
+  <div class="slide-body">
+    <div class="grid g3" style="flex:1">
+      <div class="card feat" style="display:flex;flex-direction:column"><h3><span class="ic">📋</span>Security policy</h3><p>Ranks information risks, identifies <b>acceptable security goals</b>, and names the mechanisms for achieving them. It drives every other policy below it.</p></div>
+      <div class="card feat" style="display:flex;flex-direction:column"><h3><span class="ic">✍</span>Acceptable use policy</h3><p>The <b>AUP</b> defines acceptable uses of the firm's information resources and computing equipment — laptops, phones, the internet, and networks — and spells out consequences.</p></div>
+      <div class="card feat" style="display:flex;flex-direction:column"><h3><span class="ic">🔑</span>Identity management</h3><p>The business processes and tools to <b>identify valid users</b> and control their access — deciding who is authorized, and for what.</p></div>
+    </div>
+    <div class="callout" style="margin-top:16px"><div class="cl-k">From words to enforcement</div><div class="cl-t">Policy defines <b>who may do what</b>. The next piece — access rules — is how those decisions get enforced in the system itself, role by role.</div></div>
+  </div>
+  <div class="foot"><span>Chapter 8 · § 8.3</span><span class="tag"><span class="dot"></span>Policy &amp; AUP</span></div>
+</section>
+
+<!-- ========== 36 · ACCESS RULES (FIG 8.2) ========== -->
+<section class="slide" data-title="Figure 8.2 — Access rules">
+  <div class="eyebrow">Figure 8.2 · Security profiles</div>
+  <h1 class="headline sm">Different roles, different reach</h1>
+  <div class="slide-body">
+    <div class="grid g2" style="flex:1">
+      <div class="card" style="padding:20px 22px;display:flex;flex-direction:column;justify-content:center">
+        <div class="lab" style="color:var(--bdazzled);margin-bottom:10px">The idea of a security profile</div>
+        <div style="font-size:14.5px;line-height:1.55;color:var(--ink)">Access rules define <b style="color:var(--bdazzled)">what each user or group can see and do</b>. Two employees may use the same system yet have very different privileges — the system checks each person's profile before granting access to a field.</div>
+        <div class="chiprow" style="margin-top:14px"><span class="chip green">Read</span><span class="chip">Read &amp; update</span><span class="chip red">No access</span></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px;justify-content:center">
+        <div class="card" style="padding:16px 18px"><div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><span class="ico" style="width:34px;height:34px;font-size:16px">👤</span><b style="color:var(--ink)">Benefits clerk</b></div><div style="font-size:13px;color:var(--muted);line-height:1.45">Can <b>read and update</b> most employee fields — but is <b style="color:#C0402B">blocked</b> from the most sensitive data such as salary or medical history.</div></div>
+        <div class="card" style="padding:16px 18px"><div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><span class="ico" style="width:34px;height:34px;font-size:16px">👔</span><b style="color:var(--ink)">Division manager</b></div><div style="font-size:13px;color:var(--muted);line-height:1.45">Can <b>read</b> employee data including salary — but <b>cannot change</b> the records. Different job, different profile.</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Chapter 8 · § 8.3</span><span class="tag"><span class="dot"></span>Access rules</span></div>
+</section>
+
+<!-- ========== 37 · TOOL 6 · ACCESS CONTROL MATRIX ========== -->
+<section class="slide" data-title="TOOL · Access Control Matrix">
+  <div style="display:flex;align-items:center;gap:14px">
+    <span class="badge-tool"><span class="live"></span>Live Tool 06</span>
+    <div class="eyebrow plain" style="color:var(--muted)">Build security profiles, then test a request</div>
+  </div>
+  <h1 class="headline sm" style="margin-top:12px">Access Control Matrix Builder</h1>
+  <div class="slide-body">
+    <div class="tool">
+      <div class="tool-bar"><div class="lamps"><i></i><i></i><i></i></div><div class="tt">access-matrix · <b>click a cell to cycle its permission</b></div><div class="how">✕ none → 👁 read → ✎ read &amp; update</div></div>
+      <div class="tool-body">
+        <div style="flex:1.5;min-width:0">
+          <table class="tbl" style="font-size:13px">
+            <thead><tr><th>Data field</th><th style="text-align:center">👤 Benefits clerk</th><th style="text-align:center">👔 Division manager</th></tr></thead>
+            <tbody id="acm-grid">
+              <tr data-field="Employee name"><td><b>Employee name</b></td><td class="acm-cell" data-role="clerk" data-v="rw"></td><td class="acm-cell" data-role="mgr" data-v="read"></td></tr>
+              <tr data-field="Address &amp; phone"><td><b>Address &amp; phone</b></td><td class="acm-cell" data-role="clerk" data-v="rw"></td><td class="acm-cell" data-role="mgr" data-v="read"></td></tr>
+              <tr data-field="Salary"><td><b>Salary</b></td><td class="acm-cell" data-role="clerk" data-v="none"></td><td class="acm-cell" data-role="mgr" data-v="read"></td></tr>
+              <tr data-field="Medical history"><td><b>Medical history</b></td><td class="acm-cell" data-role="clerk" data-v="none"></td><td class="acm-cell" data-role="mgr" data-v="none"></td></tr>
+              <tr data-field="Pension plan"><td><b>Pension plan</b></td><td class="acm-cell" data-role="clerk" data-v="read"></td><td class="acm-cell" data-role="mgr" data-v="read"></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="tcolR" style="flex:1">
+          <div><label class="fl">Quick profiles</label>
+            <div class="chiprow"><button class="btn ghost sm" data-preset="clerk">Reset clerk</button><button class="btn ghost sm" data-preset="mgr">Reset manager</button><button class="btn ghost sm" data-preset="lock">Lock all</button></div>
+          </div>
+          <div class="card" style="padding:14px 16px">
+            <label class="fl">Test an access request</label>
+            <div style="display:flex;gap:8px;margin-bottom:9px">
+              <select id="acm-role" class="field" style="font-size:13px;padding:8px"><option value="clerk">Benefits clerk</option><option value="mgr">Division manager</option></select>
+              <select id="acm-field" class="field" style="font-size:13px;padding:8px"><option>Employee name</option><option>Address &amp; phone</option><option>Salary</option><option>Medical history</option><option>Pension plan</option></select>
+            </div>
+            <button class="btn" id="acm-check" style="width:100%">Check access →</button>
+            <div id="acm-result" class="readout" style="margin-top:10px;padding:12px 14px;font-size:13px">Choose a role and field, then check.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Chapter 8 · § 8.3 · Live Tool</span><span class="tag"><span class="dot" style="background:#8CE3B6"></span>Interactive</span></div>
+</section>
+
+<!-- ========== 38 · DISASTER RECOVERY & CONTINUITY ========== -->
+<section class="slide" data-title="Disaster recovery & continuity">
+  <div class="eyebrow">Planning to survive the worst</div>
+  <h1 class="headline sm">Recovering the systems — and the business</h1>
+  <div class="slide-body">
+    <div class="grid g2" style="flex:1">
+      <div class="def" style="display:flex;flex-direction:column;justify-content:center"><div class="term">Disaster recovery planning</div><p>Devises plans for the <b>restoration of computing and communications services</b> after they've been disrupted. It focuses on the <b>technical issues</b> — keeping systems running and backups ready. Some firms use cloud or dedicated backup providers for this.</p></div>
+      <div class="def a" style="display:flex;flex-direction:column;justify-content:center"><div class="term">Business continuity planning</div><p>Focuses on how the company can <b>restore business operations</b> after a disaster. It identifies <b>critical business processes</b> and the plans to keep them running — or bring them back — when systems go down.</p></div>
+    </div>
+    <div class="callout" style="margin-top:16px"><div class="cl-k">They work together</div><div class="cl-t">Recovery gets the <b>technology</b> back; continuity keeps the <b>business</b> functioning. Managers must identify which systems and processes are most critical, and how long the firm can operate without them.</div></div>
+  </div>
+  <div class="foot"><span>Chapter 8 · § 8.3</span><span class="tag"><span class="dot"></span>Continuity</span></div>
+</section>
+
+<!-- ========== 39 · AUDITING (FIG 8.3) ========== -->
+<section class="slide" data-title="Figure 8.3 — The role of auditing">
+  <div class="eyebrow">Figure 8.3 · Proving the controls work</div>
+  <h1 class="headline sm">Auditing keeps security honest</h1>
+  <div class="slide-body">
+    <div class="grid g-32" style="flex:1">
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="def" style="display:flex;flex-direction:column;justify-content:center"><div class="term" style="font-size:18px">MIS audit</div><p style="font-size:14px">Examines the firm's <b>overall security environment</b> and the controls governing individual information systems — reviewing technologies, procedures, documentation, training, and personnel, sometimes even <b>simulating an attack</b> to test defenses.</p></div>
+        <div class="callout"><div class="cl-k">How findings are ranked</div><div class="cl-t">Audits <b>list and rank</b> control weaknesses and estimate the <b>probability</b> of each occurring — then assess the financial and organizational impact of each threat.</div></div>
+      </div>
+      <div class="card" style="padding:18px 20px;display:flex;flex-direction:column;justify-content:center">
+        <div class="lab" style="color:var(--bdazzled);margin-bottom:12px">A weakness, scored</div>
+        <div class="rows">
+          <div class="row"><span class="k r">HIGH</span><div class="t">Passwords not changed regularly <span class="m">— high probability, high impact</span></div></div>
+          <div class="row"><span class="k a">MED</span><div class="t">No formal patch schedule <span class="m">— medium probability</span></div></div>
+          <div class="row"><span class="k g">LOW</span><div class="t">Backup logs reviewed monthly <span class="m">— low residual risk</span></div></div>
+        </div>
+        <div style="font-size:12px;color:var(--muted);margin-top:12px;line-height:1.45">Management then decides which weaknesses to fix, and in what order.</div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Chapter 8 · § 8.3</span><span class="tag"><span class="dot"></span>Auditing</span></div>
+</section>
+
+<!-- ========== 40 · DIVIDER 8-4 ========== -->
+<section class="slide divider" data-title="§ 8-4 · Tools & technologies">
+  <div class="dv-inner">
+    <div class="reticle"><span class="corner c1"></span><span class="corner c2"></span><span class="corner c3"></span><span class="corner c4"></span><div class="num">8.4</div></div>
+    <div class="dv-eyebrow">Objective Four</div>
+    <h2 class="dv-title">What tools and technologies safeguard information resources?</h2>
+    <p class="dv-sub">Now the defensive toolkit itself: how firms verify who you are, wall off their networks, watch for intruders, and scramble data so that even if it's stolen, it can't be read.</p>
+    <div class="dv-list"><span class="chip">Authentication</span><span class="chip">Firewalls</span><span class="chip">Intrusion detection</span><span class="chip">Encryption</span></div>
+  </div>
+  <div class="dv-foot">SECTION 04 // 05 · the defensive toolkit</div>
+</section>
+
+<!-- ========== 41 · AUTHENTICATION ========== -->
+<section class="slide" data-title="Identity & authentication">
+  <div class="eyebrow">Proving who you are</div>
+  <h1 class="headline sm">Four ways to authenticate a user</h1>
+  <div class="slide-body">
+    <div class="grid g4" style="flex:1">
+      <div class="card feat" style="display:flex;flex-direction:column"><h3 style="font-size:16px"><span class="ic">🔑</span>Password</h3><p style="font-size:13px">Something you <b>know</b>. Simple and cheap — but weak if it's easy to guess, shared, or reused. The most common and most breakable factor.</p></div>
+      <div class="card feat" style="display:flex;flex-direction:column"><h3 style="font-size:16px"><span class="ic">📟</span>Token</h3><p style="font-size:13px">A physical device you <b>carry</b> that displays a frequently changing passcode, proving you hold the right hardware.</p></div>
+      <div class="card feat" style="display:flex;flex-direction:column"><h3 style="font-size:16px"><span class="ic">💳</span>Smart card</h3><p style="font-size:13px">A chip-embedded card holding your identity and <b>access permissions</b>, read by a device to grant entry.</p></div>
+      <div class="card feat" style="display:flex;flex-direction:column"><h3 style="font-size:16px"><span class="ic">🧬</span>Biometrics</h3><p style="font-size:13px">Something you <b>are</b> — fingerprint, face, iris, or voice. Compares unique physical traits that are hard to fake or steal.</p></div>
+    </div>
+    <div class="callout" style="margin-top:16px"><div class="cl-k">Authentication, defined</div><div class="cl-t">The ability to <b>confirm a person is who they claim to be</b>. Each method alone has weaknesses — which is why the strongest logins combine more than one, as we'll see next.</div></div>
+  </div>
+  <div class="foot"><span>Chapter 8 · § 8.4</span><span class="tag"><span class="dot"></span>Authentication</span></div>
+</section>
+
+<!-- ========== 42 · TWO-FACTOR AUTHENTICATION ========== -->
+<section class="slide" data-title="Two-factor authentication">
+  <div class="eyebrow">Defense in depth for logins</div>
+  <h1 class="headline sm">Why two locks beat one</h1>
+  <div class="slide-body">
+    <div class="flow" style="flex:1;align-items:center;gap:0">
+      <div class="card" style="flex:1;padding:22px;text-align:center"><div style="font-size:34px">🧠</div><div style="font-size:16px;font-weight:800;color:var(--ink);margin-top:8px">Something you know</div><div style="font-size:13px;color:var(--muted);margin-top:6px;line-height:1.4">A password or PIN</div></div>
+      <div class="arr" style="font-size:30px">+</div>
+      <div class="card" style="flex:1;padding:22px;text-align:center"><div style="font-size:34px">📱</div><div style="font-size:16px;font-weight:800;color:var(--ink);margin-top:8px">Something you have</div><div style="font-size:13px;color:var(--muted);margin-top:6px;line-height:1.4">A phone or token code</div></div>
+      <div class="arr" style="font-size:30px">=</div>
+      <div class="card" style="flex:1;padding:22px;text-align:center;border-color:#BEE6D3;background:linear-gradient(180deg,#fff,var(--green-soft))"><div style="font-size:34px">🛡</div><div style="font-size:16px;font-weight:800;color:#1E7A54;margin-top:8px">Much stronger login</div><div style="font-size:13px;color:#1E7A54;margin-top:6px;line-height:1.4">Stealing one factor isn't enough</div></div>
+    </div>
+    <div class="callout" style="margin-top:16px"><div class="cl-k">Two-factor authentication</div><div class="cl-t">Validates identity using <b>two means</b> from different categories. A stolen password is useless without the second factor — try to break in yourself in the next tool.</div></div>
+  </div>
+  <div class="foot"><span>Chapter 8 · § 8.4</span><span class="tag"><span class="dot"></span>2FA</span></div>
+</section>
+
+<!-- ========== 43 · TOOL 7 · TWO-FACTOR AUTH SIMULATOR ========== -->
+<section class="slide" data-title="TOOL · Two-Factor Auth Simulator">
+  <div style="display:flex;align-items:center;gap:14px">
+    <span class="badge-tool"><span class="live"></span>Live Tool 07</span>
+    <div class="eyebrow plain" style="color:var(--muted)">Try logging in — with and without the phone</div>
+  </div>
+  <h1 class="headline sm" style="margin-top:12px">Two-Factor Authentication Simulator</h1>
+  <div class="slide-body">
+    <div class="tool">
+      <div class="tool-bar"><div class="lamps"><i></i><i></i><i></i></div><div class="tt">2fa-demo · <b>password, then the code from your phone</b></div><div class="how">hint · the password is "letmein"</div></div>
+      <div class="tool-body">
+        <div class="tcolL" style="flex:1.1">
+          <div class="card" style="padding:18px 20px;flex:1;display:flex;flex-direction:column">
+            <div class="lab" style="color:var(--bdazzled);margin-bottom:12px">Secure login</div>
+            <div id="tfa-s1">
+              <label class="fl">Step 1 — Password (something you know)</label>
+              <input id="tfa-pass" class="field" type="text" placeholder="type the password" autocomplete="off">
+              <button class="btn" id="tfa-continue" style="width:100%;margin-top:10px">Continue →</button>
+            </div>
+            <div id="tfa-s2" style="display:none">
+              <label class="fl">Step 2 — 6-digit code (something you have)</label>
+              <input id="tfa-code-input" class="field mono" type="text" maxlength="6" placeholder="••••••" style="letter-spacing:6px;text-align:center;font-size:20px">
+              <button class="btn green" id="tfa-verify" style="width:100%;margin-top:10px">Verify &amp; sign in</button>
+              <button class="btn ghost sm" id="tfa-back" style="width:100%;margin-top:8px">← start over</button>
+            </div>
+            <div id="tfa-result" class="readout" style="margin-top:auto;padding:12px 14px">Awaiting login…</div>
+          </div>
+        </div>
+        <div class="tcolR" style="flex:1">
+          <div class="phone" id="tfa-phone">
+            <div class="phone-top">🔐 Authenticator</div>
+            <div class="phone-screen">
+              <div class="phone-label">your one-time code</div>
+              <div class="otp" id="tfa-otp">------</div>
+              <div class="otp-bar"><i id="tfa-count"></i></div>
+              <div class="phone-note" id="tfa-phone-note">refreshes every 10 seconds</div>
+            </div>
+          </div>
+          <label style="display:flex;align-items:center;gap:9px;font-size:13.5px;color:var(--ink);cursor:pointer;background:var(--red-soft);border:1px solid #F3C5BC;padding:11px 14px;border-radius:10px"><input type="checkbox" id="tfa-attacker" style="width:16px;height:16px;accent-color:var(--red)"> <b style="color:#C0402B">Attacker mode</b> — I stole the password but don't have the phone</label>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Chapter 8 · § 8.4 · Live Tool</span><span class="tag"><span class="dot" style="background:#8CE3B6"></span>Interactive</span></div>
+</section>
+
+<!-- ========== 44 · FIREWALLS ========== -->
+<section class="slide" data-title="Firewalls">
+  <div class="eyebrow">The wall between networks</div>
+  <h1 class="headline sm">Firewalls: the gatekeeper at the perimeter</h1>
+  <div class="slide-body">
+    <div class="def" style="margin-bottom:16px"><div class="term" style="font-size:18px">Firewall</div><p style="font-size:14px">A combination of hardware and software that <b>controls the flow of traffic</b> between a trusted internal network and untrusted outside networks, checking each packet's credentials before letting it pass.</p></div>
+    <div class="grid g4" style="flex:1">
+      <div class="card feat safe" style="display:flex;flex-direction:column"><h3 style="font-size:15px"><span class="ic">🔎</span>Packet filtering</h3><p style="font-size:12.5px">Examines the <b>header fields</b> of each packet — source, destination, port — and allows or blocks it by rule.</p></div>
+      <div class="card feat safe" style="display:flex;flex-direction:column"><h3 style="font-size:15px"><span class="ic">🔗</span>Stateful inspection</h3><p style="font-size:12.5px">Tracks whether a packet is part of an <b>established, legitimate conversation</b> before permitting it.</p></div>
+      <div class="card feat safe" style="display:flex;flex-direction:column"><h3 style="font-size:15px"><span class="ic">🎭</span>NAT</h3><p style="font-size:12.5px">Network Address Translation <b>hides the internal IP addresses</b> of a firm's computers from outsiders.</p></div>
+      <div class="card feat safe" style="display:flex;flex-direction:column"><h3 style="font-size:15px"><span class="ic">🛂</span>Application proxy</h3><p style="font-size:12.5px">A proxy inspects the <b>content</b> of the application traffic, standing between inside and outside.</p></div>
+    </div>
+    <div class="callout" style="margin-top:16px"><div class="cl-k">Rules do the work</div><div class="cl-t">A firewall is only as good as its <b>rules</b>. In the next tool you'll write those rules yourself and watch live traffic get allowed or dropped.</div></div>
+  </div>
+  <div class="foot"><span>Chapter 8 · § 8.4</span><span class="tag"><span class="dot"></span>Firewalls</span></div>
+</section>
+
+<!-- ========== 45 · TOOL 8 · FIREWALL RULE BUILDER ========== -->
+<section class="slide" data-title="TOOL · Firewall Rule Builder">
+  <div style="display:flex;align-items:center;gap:14px">
+    <span class="badge-tool"><span class="live"></span>Live Tool 08</span>
+    <div class="eyebrow plain" style="color:var(--muted)">Set the rules, then watch live packets pass or drop</div>
+  </div>
+  <h1 class="headline sm" style="margin-top:12px">Firewall Rule Builder</h1>
+  <div class="slide-body">
+    <div class="tool">
+      <div class="tool-bar"><div class="lamps"><i></i><i></i><i></i></div><div class="tt">firewall · <b>click a rule to flip ALLOW / BLOCK</b></div><div class="how" id="fw-status">stream: paused</div></div>
+      <div class="tool-body">
+        <div class="tcolL" style="flex:1">
+          <label class="fl">Rules — click to toggle</label>
+          <div id="fw-rules" style="display:flex;flex-direction:column;gap:8px">
+            <div class="fw-rule" data-rule="http" data-port="80" data-allow="1"><span class="fw-name">HTTP <span class="fw-port">:80</span> · web</span><span class="fw-sw"></span></div>
+            <div class="fw-rule" data-rule="https" data-port="443" data-allow="1"><span class="fw-name">HTTPS <span class="fw-port">:443</span> · secure web</span><span class="fw-sw"></span></div>
+            <div class="fw-rule" data-rule="ssh" data-port="22" data-allow="0"><span class="fw-name">SSH <span class="fw-port">:22</span> · remote login</span><span class="fw-sw"></span></div>
+            <div class="fw-rule" data-rule="ftp" data-port="21" data-allow="0"><span class="fw-name">FTP <span class="fw-port">:21</span> · file transfer</span><span class="fw-sw"></span></div>
+            <div class="fw-rule" data-rule="malware" data-port="666" data-allow="0"><span class="fw-name">⚠ Known malware signature</span><span class="fw-sw"></span></div>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:4px">
+            <button class="btn" id="fw-run" style="flex:1">▶ Start stream</button>
+            <button class="btn ghost" id="fw-clear">Clear</button>
+          </div>
+          <div class="card" style="padding:6px 16px">
+            <div class="kv"><span class="kk">Packets allowed</span><span class="vv g" id="fw-allowed">0</span></div>
+            <div class="kv"><span class="kk">Packets blocked</span><span class="vv r" id="fw-blocked">0</span></div>
+          </div>
+        </div>
+        <div class="tcolR" style="flex:1.1">
+          <label class="fl">Live traffic log</label>
+          <div class="term" id="fw-log" style="flex:1;overflow:hidden;min-height:0"><div class="dim">// press Start to send packets at the firewall…</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Chapter 8 · § 8.4 · Live Tool</span><span class="tag"><span class="dot" style="background:#8CE3B6"></span>Interactive</span></div>
+</section>
+
+<!-- ========== 46 · IDS · ANTIMALWARE · UTM ========== -->
+<section class="slide" data-title="IDS, anti-malware & UTM">
+  <div class="eyebrow">Watching, cleaning, combining</div>
+  <h1 class="headline sm">Three more layers of network defense</h1>
+  <div class="slide-body">
+    <div class="grid g3" style="flex:1">
+      <div class="card feat safe" style="display:flex;flex-direction:column"><h3><span class="ic">🚨</span>Intrusion detection</h3><p>Full-time monitoring tools placed at the network's most <b>vulnerable points</b> to detect and deter intruders — scanning for suspicious patterns and sounding an alarm when they appear.</p></div>
+      <div class="card feat safe" style="display:flex;flex-direction:column"><h3><span class="ic">🧹</span>Anti-malware software</h3><p>Checks systems and drives for the presence of malware and can often <b>remove</b> it. To stay effective it must be <b>continuously updated</b> against the newest threats.</p></div>
+      <div class="card feat safe" style="display:flex;flex-direction:column"><h3><span class="ic">📦</span>Unified threat mgmt</h3><p><b>UTM</b> combines firewall, VPN, intrusion detection, web-content filtering, and antispam into a <b>single appliance</b> — simpler to manage, especially for smaller firms.</p></div>
+    </div>
+    <div class="callout" style="margin-top:16px"><div class="cl-k">Layered by design</div><div class="cl-t">No single tool is enough. Firewalls block, IDS watches, anti-malware cleans — and UTM bundles them so defenses reinforce one another.</div></div>
+  </div>
+  <div class="foot"><span>Chapter 8 · § 8.4</span><span class="tag"><span class="dot"></span>IDS · UTM</span></div>
+</section>
+
+<!-- ========== 47 · SECURING WIRELESS ========== -->
+<section class="slide" data-title="Securing wireless networks">
+  <div class="eyebrow">Closing the Wi-Fi gap</div>
+  <h1 class="headline sm">Locking down the wireless network</h1>
+  <div class="slide-body">
+    <div class="flow" style="flex:1;align-items:stretch;margin-bottom:4px">
+      <div class="card" style="flex:1;padding:18px;display:flex;flex-direction:column;border-color:#EBC2B8;background:linear-gradient(180deg,#fff,var(--red-soft))"><div class="lab" style="color:#C0402B">Broken</div><div style="font-size:18px;font-weight:800;color:var(--ink);margin-top:6px">WEP</div><p style="font-size:13px;color:var(--muted);line-height:1.5;margin-top:8px">Wired Equivalent Privacy — the first Wi-Fi security standard. Its encryption is <b style="color:#C0402B">weak and easily broken</b>; not safe to rely on.</p></div>
+      <div style="display:flex;align-items:center"><span class="arr">→</span></div>
+      <div class="card" style="flex:1;padding:18px;display:flex;flex-direction:column"><div class="lab" style="color:var(--bdazzled)">Strong</div><div style="font-size:18px;font-weight:800;color:var(--ink);margin-top:6px">WPA2</div><p style="font-size:13px;color:var(--muted);line-height:1.5;margin-top:8px">Wi-Fi Protected Access 2 — much stronger encryption and authentication, long the standard for securing wireless traffic.</p></div>
+      <div style="display:flex;align-items:center"><span class="arr">→</span></div>
+      <div class="card" style="flex:1;padding:18px;display:flex;flex-direction:column;border-color:#BEE6D3;background:linear-gradient(180deg,#fff,var(--green-soft))"><div class="lab" style="color:#1E7A54">Strongest</div><div style="font-size:18px;font-weight:800;color:#1E7A54;margin-top:6px">WPA3</div><p style="font-size:13px;color:#1E7A54;line-height:1.5;margin-top:8px">The latest standard — better protection for weak passwords and open networks. The recommended choice today.</p></div>
+    </div>
+    <div class="callout" style="margin-top:14px"><div class="cl-k">Also do this</div><div class="cl-t">Turn on the strongest available encryption, change default network names and passwords, and use <b>VPNs</b> for sensitive traffic. Corporate Wi-Fi should never run open or on WEP.</div></div>
+  </div>
+  <div class="foot"><span>Chapter 8 · § 8.4</span><span class="tag"><span class="dot"></span>Wireless security</span></div>
+</section>
+
+<!-- ========== 48 · ENCRYPTION & PKI ========== -->
+<section class="slide" data-title="Encryption & public key infrastructure">
+  <div class="eyebrow">Scrambling the data itself</div>
+  <h1 class="headline sm">Encryption: unreadable without the key</h1>
+  <div class="slide-body">
+    <div class="grid g2" style="flex:1">
+      <div class="def" style="display:flex;flex-direction:column;justify-content:center"><div class="term">Symmetric key encryption</div><p>Sender and receiver share a <b>single secret key</b> to both scramble and unscramble the message. Fast and simple — but the key itself must be shared safely, which is the hard part.</p></div>
+      <div class="def a" style="display:flex;flex-direction:column;justify-content:center"><div class="term">Public key encryption</div><p>Uses a <b>matched pair</b>: a <b>public key</b> anyone can use to encrypt, and a <b>private key</b> only the owner holds to decrypt. This solves the key-sharing problem — you never share the secret.</p></div>
+    </div>
+    <div class="grid g3" style="margin-top:16px;gap:14px">
+      <div class="card" style="padding:13px 16px"><div style="font-size:14px;font-weight:800;color:var(--bdazzled)">🔒 SSL / TLS</div><div style="font-size:12.5px;color:var(--muted);margin-top:4px;line-height:1.4">Secures the session behind <b>HTTPS</b> — the padlock in your browser.</div></div>
+      <div class="card" style="padding:13px 16px"><div style="font-size:14px;font-weight:800;color:var(--bdazzled)">📜 Digital certificate</div><div style="font-size:12.5px;color:var(--muted);margin-top:4px;line-height:1.4">A <b>certificate authority</b> vouches that a public key really belongs to its owner.</div></div>
+      <div class="card" style="padding:13px 16px"><div style="font-size:14px;font-weight:800;color:var(--bdazzled)">🗝 PKI</div><div style="font-size:12.5px;color:var(--muted);margin-top:4px;line-height:1.4">The system of CAs and keys that makes public-key encryption trustworthy at scale.</div></div>
+    </div>
+  </div>
+  <div class="foot"><span>Chapter 8 · § 8.4</span><span class="tag"><span class="dot"></span>Encryption &amp; PKI</span></div>
+</section>
+
+<!-- ========== 49 · TOOL 9 · ENCRYPTION PLAYGROUND ========== -->
+<section class="slide" data-title="TOOL · Encryption Playground">
+  <div style="display:flex;align-items:center;gap:14px">
+    <span class="badge-tool"><span class="live"></span>Live Tool 09</span>
+    <div class="eyebrow plain" style="color:var(--muted)">Scramble a message two different ways</div>
+  </div>
+  <h1 class="headline sm" style="margin-top:12px">Encryption Playground</h1>
+  <div class="slide-body">
+    <div class="tool">
+      <div class="tool-bar"><div class="lamps"><i></i><i></i><i></i></div><div class="tt">crypto-lab · <b>type a message and watch it transform</b></div><div class="how">letters are enciphered · spaces &amp; punctuation pass through</div></div>
+      <div class="tool-body col">
+        <div class="seg" id="enc-mode" style="align-self:flex-start">
+          <button data-mode="sym" class="on">Symmetric — one shared key</button>
+          <button data-mode="pub">Public key — a key pair</button>
+        </div>
+        <!-- symmetric -->
+        <div id="enc-sym" style="display:flex;gap:20px;flex:1;min-height:0">
+          <div class="tcolL" style="flex:1">
+            <div><label class="fl">Message</label><input id="enc-text" class="field" type="text" value="attack at dawn" autocomplete="off"></div>
+            <div><label class="fl">Shared secret key (shift): <span id="enc-shift-v" style="font-family:var(--mono);color:var(--bdazzled)">3</span></label><input id="enc-shift" type="range" min="1" max="25" value="3"></div>
+            <div style="display:flex;gap:8px"><button class="btn" id="enc-do" style="flex:1">🔒 Encrypt</button><button class="btn green" id="enc-undo" style="flex:1">🔓 Decrypt</button></div>
+          </div>
+          <div class="tcolR" style="flex:1">
+            <label class="fl">Result</label>
+            <div class="readout" id="enc-out" style="flex:1;font-size:16px;word-break:break-word;display:flex;align-items:center">—</div>
+            <div class="callout" style="padding:11px 14px"><div class="cl-t" style="font-size:12.5px">The <b>same key</b> both encrypts and decrypts. Anyone who intercepts the key can read everything — that's symmetric encryption's weakness.</div></div>
+          </div>
+        </div>
+        <!-- public key -->
+        <div id="enc-pub" style="display:none;gap:20px;flex:1;min-height:0">
+          <div class="tcolL" style="flex:1">
+            <div><label class="fl">Message to send to Bob</label><input id="pk-text" class="field" type="text" value="meet me at noon" autocomplete="off"></div>
+            <div class="card" style="padding:12px 15px;display:flex;gap:18px">
+              <div><div class="lab" style="font-size:10px">Bob's PUBLIC key</div><div style="font-family:var(--mono);font-size:20px;font-weight:800;color:var(--bdazzled)">5</div><div style="font-size:11px;color:var(--muted)">shared openly</div></div>
+              <div style="border-left:1px solid var(--line)"></div>
+              <div><div class="lab" style="font-size:10px">Bob's PRIVATE key</div><div style="font-family:var(--mono);font-size:20px;font-weight:800;color:#C0402B">21</div><div style="font-size:11px;color:var(--muted)">secret to Bob</div></div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <button class="btn" id="pk-enc" style="width:100%">🔒 Encrypt with Bob's PUBLIC key</button>
+              <button class="btn green" id="pk-dec" style="width:100%">🔓 Decrypt with PRIVATE key</button>
+              <button class="btn ghost sm" id="pk-wrong" style="width:100%">😈 Try decrypting with the PUBLIC key</button>
+            </div>
+          </div>
+          <div class="tcolR" style="flex:1">
+            <label class="fl">Result</label>
+            <div class="readout" id="pk-out" style="flex:1;font-size:16px;word-break:break-word;display:flex;align-items:center">—</div>
+            <div class="callout a" style="padding:11px 14px"><div class="cl-t" style="font-size:12.5px">Encrypt with the <b>public</b> key; only the matching <b>private</b> key unlocks it. The public key can't undo its own work — so it's safe to share.</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Chapter 8 · § 8.4 · Live Tool</span><span class="tag"><span class="dot" style="background:#8CE3B6"></span>Interactive</span></div>
+</section>
+
+<!-- ========== 50 · BLOCKCHAIN ========== -->
+<section class="slide" data-title="Blockchain & secure transactions">
+  <div class="eyebrow">Trust without a middleman</div>
+  <h1 class="headline sm">Blockchain: a ledger that resists tampering</h1>
+  <div class="slide-body">
+    <div class="grid g-32" style="flex:1">
+      <div style="display:flex;flex-direction:column;gap:14px;justify-content:center">
+        <div class="def" style="display:flex;flex-direction:column;justify-content:center"><div class="term" style="font-size:18px">Blockchain</div><p style="font-size:14px">A <b>distributed ledger</b> in which transactions are grouped into blocks, each cryptographically <b>linked to the one before it</b> and copied across many computers. Changing a past record would break the chain on every copy — so records are extremely hard to alter unnoticed.</p></div>
+        <div class="callout"><div class="cl-t" style="font-size:13.5px">Because no single party controls it and every copy must agree, blockchain provides strong <b>integrity</b> — valuable for payments, contracts, and supply-chain records.</div></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px;justify-content:center">
+        <div class="card" style="padding:12px 15px;border-left:3px solid var(--bdazzled)"><div style="font-family:var(--mono);font-size:12px;color:var(--bdazzled);font-weight:700">BLOCK 1</div><div style="font-size:11px;color:var(--muted);margin-top:2px">hash: 0x9f… · prev: 0000</div></div>
+        <div style="text-align:center;color:var(--faint)">🔗</div>
+        <div class="card" style="padding:12px 15px;border-left:3px solid var(--bdazzled)"><div style="font-family:var(--mono);font-size:12px;color:var(--bdazzled);font-weight:700">BLOCK 2</div><div style="font-size:11px;color:var(--muted);margin-top:2px">hash: 0x3c… · prev: 0x9f…</div></div>
+        <div style="text-align:center;color:var(--faint)">🔗</div>
+        <div class="card" style="padding:12px 15px;border-left:3px solid var(--green)"><div style="font-family:var(--mono);font-size:12px;color:#1E7A54;font-weight:700">BLOCK 3</div><div style="font-size:11px;color:var(--muted);margin-top:2px">hash: 0x7a… · prev: 0x3c…</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Chapter 8 · § 8.4</span><span class="tag"><span class="dot"></span>Blockchain</span></div>
+</section>
+
+<!-- ========== 51 · SYSTEM AVAILABILITY ========== -->
+<section class="slide" data-title="System availability & fault tolerance">
+  <div class="eyebrow">Staying up, always</div>
+  <h1 class="headline sm">When downtime isn't an option</h1>
+  <div class="slide-body">
+    <div class="grid g3" style="flex:1">
+      <div class="card feat safe" style="display:flex;flex-direction:column"><h3 style="font-size:16px"><span class="ic">♾</span>Fault-tolerant systems</h3><p style="font-size:13px">Use <b>redundant</b> hardware, software, and power supplies so that if one part fails, a backup takes over with <b>no interruption</b> in service.</p></div>
+      <div class="card feat" style="display:flex;flex-direction:column"><h3 style="font-size:16px"><span class="ic">⏳</span>Downtime</h3><p style="font-size:13px">Periods when a system is <b>not operational</b>. For online businesses, even minutes of downtime mean lost sales and lost trust.</p></div>
+      <div class="card feat safe" style="display:flex;flex-direction:column"><h3 style="font-size:16px"><span class="ic">💱</span>OLTP</h3><p style="font-size:13px">Online transaction processing — for banking or airline booking — demands essentially <b>100% availability</b>, so fault tolerance is a must.</p></div>
+    </div>
+    <div class="callout" style="margin-top:16px"><div class="cl-k">Outsourcing the watch · MSSPs</div><div class="cl-t"><b>Managed security service providers</b> monitor network activity and perform vulnerability testing on a firm's behalf — a practical option for companies without a large in-house security team.</div></div>
+  </div>
+  <div class="foot"><span>Chapter 8 · § 8.4</span><span class="tag"><span class="dot"></span>Availability</span></div>
+</section>
+
+<!-- ========== 52 · CLOUD & MOBILE SECURITY ========== -->
+<section class="slide" data-title="Security in the cloud & mobile">
+  <div class="eyebrow">New platforms, new perimeters</div>
+  <h1 class="headline sm">Securing the cloud and mobile devices</h1>
+  <div class="slide-body">
+    <div class="grid g2" style="flex:1">
+      <div class="card" style="padding:20px 22px">
+        <div class="lab" style="color:var(--bdazzled);margin-bottom:11px">☁ In the cloud</div>
+        <ul class="bul">
+          <li>Responsibility is <b>shared</b> — know exactly what the provider secures and what you must.</li>
+          <li>Ask <b>where data is stored</b> and how it's isolated from other tenants.</li>
+          <li>Use <b>service-level agreements</b> and encryption to hold providers accountable.</li>
+        </ul>
+      </div>
+      <div class="card" style="padding:20px 22px">
+        <div class="lab" style="color:var(--bdazzled);margin-bottom:11px">📱 On mobile</div>
+        <ul class="bul">
+          <li>Set a <b>mobile device policy</b> covering which devices and apps are allowed.</li>
+          <li>Require <b>encryption, passcodes</b>, and the ability to <b>remotely wipe</b> a lost device.</li>
+          <li>Keep corporate and personal data separated on employee-owned phones.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:16px"><div class="cl-k">Same principles, new surface</div><div class="cl-t">Cloud and mobile don't change the fundamentals — <b>authenticate, encrypt, control access, plan for loss</b> — they just extend them beyond the office walls.</div></div>
+  </div>
+  <div class="foot"><span>Chapter 8 · § 8.4</span><span class="tag"><span class="dot"></span>Cloud &amp; mobile</span></div>
+</section>
+
+<!-- ========== 53 · SOFTWARE QUALITY ========== -->
+<section class="slide" data-title="Ensuring software quality">
+  <div class="eyebrow">Fewer bugs, fewer holes</div>
+  <h1 class="headline sm">Quality software is safer software</h1>
+  <div class="slide-body">
+    <div class="grid g3" style="flex:1">
+      <div class="card feat safe" style="display:flex;flex-direction:column"><h3 style="font-size:16px"><span class="ic">📏</span>Software metrics</h3><p style="font-size:13px">Objective measures of a system — number of transactions, response time, known defects — that let teams track quality and spot trouble early.</p></div>
+      <div class="card feat safe" style="display:flex;flex-direction:column"><h3 style="font-size:16px"><span class="ic">👥</span>Walkthroughs</h3><p style="font-size:13px">Structured <b>peer reviews</b> of a specification or design before code is written — catching problems while they're still cheap to fix.</p></div>
+      <div class="card feat safe" style="display:flex;flex-direction:column"><h3 style="font-size:16px"><span class="ic">🔧</span>Testing &amp; debugging</h3><p style="font-size:13px">Thorough testing and <b>debugging</b> remove the errors that become security holes. Quality assurance is part of secure development.</p></div>
+    </div>
+    <div class="callout" style="margin-top:16px"><div class="cl-k">Security starts in development</div><div class="cl-t">Every defect removed before release is one fewer <b>vulnerability</b> for an attacker to find. Good engineering practice and good security are the same discipline.</div></div>
+  </div>
+  <div class="foot"><span>Chapter 8 · § 8.4</span><span class="tag"><span class="dot"></span>Software quality</span></div>
+</section>
+
+<!-- ========== 54 · DIVIDER 8-5 ========== -->
+<section class="slide divider" data-title="§ 8-5 · MIS & your career">
+  <div class="dv-inner">
+    <div class="reticle"><span class="corner c1"></span><span class="corner c2"></span><span class="corner c3"></span><span class="corner c4"></span><div class="num">8.5</div></div>
+    <div class="dv-eyebrow">Objective Five</div>
+    <h2 class="dv-title">How will this chapter help my career?</h2>
+    <p class="dv-sub">Security is one of the fastest-growing fields in technology. Here's how the concepts in this chapter map to a real entry-level role — and the two case studies that show why the work matters.</p>
+    <div class="dv-list"><span class="chip">Career path</span><span class="chip">Pathé phishing</span><span class="chip">Bulgaria hack</span><span class="chip">Wrap-up</span></div>
+  </div>
+  <div class="dv-foot">SECTION 05 // 05 · careers &amp; case studies</div>
+</section>
+
+<!-- ========== 55 · CAREER ========== -->
+<section class="slide" data-title="Career — IAM support specialist">
+  <div class="eyebrow">Objective 8-5 · Your career</div>
+  <h1 class="headline sm">Role spotlight: identity &amp; access management</h1>
+  <div class="slide-body">
+    <div class="grid g-32" style="flex:1">
+      <div class="card" style="padding:20px 22px;display:flex;flex-direction:column;justify-content:center">
+        <div class="lab" style="color:var(--bdazzled);margin-bottom:10px">The job</div>
+        <div style="font-size:14.5px;line-height:1.55;color:var(--ink)">An <b style="color:var(--bdazzled)">identity access &amp; management support specialist</b> is an entry-level security role. You help administer <b>user accounts and access rights</b>, support authentication systems, process access requests, and make sure the right people — and only the right people — can reach each system.</div>
+        <div class="chiprow" style="margin-top:14px"><span class="chip green">Provision accounts</span><span class="chip green">Review access rights</span><span class="chip green">Support MFA</span><span class="chip green">Enforce policy</span></div>
+      </div>
+      <div class="card" style="padding:18px 20px;display:flex;flex-direction:column;justify-content:center">
+        <div class="lab" style="color:var(--bdazzled);margin-bottom:10px">Chapter skills you'll use</div>
+        <div class="rows">
+          <div class="row"><span class="k g">8-3</span><div class="t"><b>Access rules</b> &amp; security profiles</div></div>
+          <div class="row"><span class="k g">8-4</span><div class="t"><b>Authentication</b> &amp; two-factor login</div></div>
+          <div class="row"><span class="k g">8-3</span><div class="t"><b>Security policy</b> &amp; acceptable use</div></div>
+          <div class="row"><span class="k g">8-2</span><div class="t"><b>Compliance</b> with HIPAA, GLBA, SOX</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:16px"><div class="cl-k">Why it's a strong start</div><div class="cl-t">Demand for security talent keeps climbing. This role touches nearly every concept in the chapter and is a common <b>launch point</b> into cybersecurity careers.</div></div>
+  </div>
+  <div class="foot"><span>Chapter 8 · § 8.5</span><span class="tag"><span class="dot"></span>Careers</span></div>
+</section>
+
+<!-- ========== 56 · CASE · PATHÉ PHISHING ========== -->
+<section class="slide" data-title="Case — Phishing at Pathé">
+  <div class="eyebrow warn">Case study · CEO fraud</div>
+  <h1 class="headline sm">Phishing for millions at Pathé</h1>
+  <div class="slide-body">
+    <div class="grid g-32" style="flex:1">
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="card" style="padding:18px 20px"><div style="font-size:14.5px;line-height:1.55;color:var(--ink)">Attackers posing as top executives at cinema group <b>Pathé's</b> headquarters emailed its Dutch branch, requesting urgent, <b>confidential wire transfers</b> for a secret acquisition. Believing the emails were genuine, managers sent the money in installments.</div></div>
+        <div class="card" style="padding:18px 20px"><div style="font-size:14.5px;line-height:1.55;color:var(--ink)">There was <b>no malware</b> and no hacking — just <b>spear phishing</b> aimed at people. By the time the fraud was spotted, roughly <b>€19 million (~$21 million)</b> was gone, and two executives lost their jobs.</div></div>
+      </div>
+      <div class="grid" style="grid-template-columns:1fr;gap:12px">
+        <div class="card stat" style="border-left:4px solid var(--red)"><div class="n red">$21M</div><div class="l">wired to fraudsters before the scheme was caught</div></div>
+        <div class="card stat" style="border-left:4px solid var(--amber)"><div class="n amber">0</div><div class="l">lines of malware — this was pure social engineering</div></div>
+        <div class="card" style="padding:14px 16px"><div class="lab" style="color:var(--bdazzled);margin-bottom:5px">The fix</div><div style="font-size:12.5px;color:var(--muted);line-height:1.45"><b>Verify unusual payment requests out-of-band</b> — a phone call would have stopped it.</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Chapter 8 · § 8.5 · Case</span><span class="tag" style="color:#C0402B"><span class="dot" style="background:var(--red)"></span>Pathé phishing</span></div>
+</section>
+
+<!-- ========== 57 · CASE · BULGARIA (1/2) ========== -->
+<section class="slide" data-title="Case — Bulgaria hacked (1/2)">
+  <div class="eyebrow warn">Case study · A whole nation hacked</div>
+  <h1 class="headline sm">Bulgaria: nearly every adult exposed</h1>
+  <div class="slide-body">
+    <div class="grid g-32" style="flex:1">
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="card" style="padding:18px 20px"><div style="font-size:14.5px;line-height:1.55;color:var(--ink)">In 2019, an attacker breached Bulgaria's <b>National Revenue Agency</b> — the tax authority — and stole the personal and financial records of around <b>5 million people</b>, close to the country's <b>entire adult population</b>.</div></div>
+        <div class="card" style="padding:18px 20px"><div style="font-size:14.5px;line-height:1.55;color:var(--ink)">The way in was a <b>SQL injection</b> attack against a vulnerable web application — the same input-validation flaw seen earlier in this chapter. Names, addresses, incomes, and tax data all spilled out.</div></div>
+      </div>
+      <div class="grid" style="grid-template-columns:1fr;gap:12px">
+        <div class="card stat" style="border-left:4px solid var(--red)"><div class="n red">5M</div><div class="l">citizens' records stolen — nearly the whole adult population</div></div>
+        <div class="card stat" style="border-left:4px solid var(--amber)"><div class="n amber">SQLi</div><div class="l">a single unvalidated web form opened the door</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Chapter 8 · § 8.5 · Case</span><span class="tag" style="color:#C0402B"><span class="dot" style="background:var(--red)"></span>Bulgaria (1/2)</span></div>
+</section>
+
+<!-- ========== 58 · CASE · BULGARIA (2/2) ========== -->
+<section class="slide" data-title="Case — Bulgaria hacked (2/2)">
+  <div class="eyebrow warn">Case study · Consequences &amp; prevention</div>
+  <h1 class="headline sm">The fine — and what would have stopped it</h1>
+  <div class="slide-body">
+    <div class="grid g2" style="flex:1">
+      <div class="card feat threat"><h3><span class="ic">⚖</span>The consequences</h3><p>Under <b>GDPR</b>, regulators fined the tax agency roughly <b>€3 million</b> for failing to protect citizens' data. The breach damaged public trust in the government's ability to safeguard information — a reputational cost far beyond the fine.</p></div>
+      <div class="card feat safe"><h3><span class="ic">🛠</span>What would have helped</h3><p><b>Input validation</b> to block SQL injection, <b>least-privilege</b> database accounts, <b>encryption</b> of stored records, and regular <b>security audits</b>. Each control in this chapter maps directly to a step that could have blunted the attack.</p></div>
+    </div>
+    <div class="callout a" style="margin-top:16px"><div class="cl-k">The chapter in one breach</div><div class="cl-t">A known vulnerability, no validation, unencrypted data, and a heavy regulatory penalty — Bulgaria shows why <b>every layer of defense matters</b>, and what it costs when they're missing.</div></div>
+  </div>
+  <div class="foot"><span>Chapter 8 · § 8.5 · Case</span><span class="tag" style="color:#C0402B"><span class="dot" style="background:var(--red)"></span>Bulgaria (2/2)</span></div>
+</section>
+
+<!-- ========== 59 · DEFENSE IN DEPTH RECAP ========== -->
+<section class="slide" data-title="Defense in depth — the full stack">
+  <div class="eyebrow">Putting it together</div>
+  <h1 class="headline sm">One threat, many layers of defense</h1>
+  <div class="slide-body">
+    <div class="grid g4" style="flex:1;gap:14px">
+      <div class="card" style="padding:16px 18px;display:flex;flex-direction:column"><div style="font-size:24px">🧑‍🏫</div><div style="font-size:15px;font-weight:800;color:var(--ink);margin-top:6px">People</div><div style="font-size:12.5px;color:var(--muted);margin-top:5px;line-height:1.45">Training &amp; awareness against phishing and social engineering</div></div>
+      <div class="card" style="padding:16px 18px;display:flex;flex-direction:column"><div style="font-size:24px">📋</div><div style="font-size:15px;font-weight:800;color:var(--ink);margin-top:6px">Policy &amp; access</div><div style="font-size:12.5px;color:var(--muted);margin-top:5px;line-height:1.45">Security policy, AUP, and least-privilege access rules</div></div>
+      <div class="card" style="padding:16px 18px;display:flex;flex-direction:column"><div style="font-size:24px">🔐</div><div style="font-size:15px;font-weight:800;color:var(--ink);margin-top:6px">Authentication</div><div style="font-size:12.5px;color:var(--muted);margin-top:5px;line-height:1.45">Strong passwords and two-factor login</div></div>
+      <div class="card" style="padding:16px 18px;display:flex;flex-direction:column"><div style="font-size:24px">🧱</div><div style="font-size:15px;font-weight:800;color:var(--ink);margin-top:6px">Network</div><div style="font-size:12.5px;color:var(--muted);margin-top:5px;line-height:1.45">Firewalls, intrusion detection, and UTM appliances</div></div>
+      <div class="card" style="padding:16px 18px;display:flex;flex-direction:column"><div style="font-size:24px">🔒</div><div style="font-size:15px;font-weight:800;color:var(--ink);margin-top:6px">Encryption</div><div style="font-size:12.5px;color:var(--muted);margin-top:5px;line-height:1.45">Scramble data in transit and at rest with PKI</div></div>
+      <div class="card" style="padding:16px 18px;display:flex;flex-direction:column"><div style="font-size:24px">♻</div><div style="font-size:15px;font-weight:800;color:var(--ink);margin-top:6px">Continuity</div><div style="font-size:12.5px;color:var(--muted);margin-top:5px;line-height:1.45">Backups, disaster recovery, and fault tolerance</div></div>
+      <div class="card" style="padding:16px 18px;display:flex;flex-direction:column"><div style="font-size:24px">🔎</div><div style="font-size:15px;font-weight:800;color:var(--ink);margin-top:6px">Auditing</div><div style="font-size:12.5px;color:var(--muted);margin-top:5px;line-height:1.45">Test controls and rank weaknesses to fix</div></div>
+      <div class="card" style="padding:16px 18px;display:flex;flex-direction:column;border-color:#BEE6D3;background:linear-gradient(180deg,#fff,var(--green-soft))"><div style="font-size:24px">🛡</div><div style="font-size:15px;font-weight:800;color:#1E7A54;margin-top:6px">Result</div><div style="font-size:12.5px;color:#1E7A54;margin-top:5px;line-height:1.45">No single layer is perfect — together they hold</div></div>
+    </div>
+  </div>
+  <div class="foot"><span>Chapter 8 · Synthesis</span><span class="tag"><span class="dot"></span>Defense in depth</span></div>
+</section>
+
+<!-- ========== 60 · TOOL 10 · SECURITY KNOWLEDGE QUIZ ========== -->
+<section class="slide" data-title="TOOL · Security Knowledge Quiz">
+  <div style="display:flex;align-items:center;gap:14px">
+    <span class="badge-tool"><span class="live"></span>Live Tool 10</span>
+    <div class="eyebrow plain" style="color:var(--muted)">Test yourself across the whole chapter</div>
+  </div>
+  <h1 class="headline sm" style="margin-top:12px">Security Knowledge Quiz</h1>
+  <div class="slide-body">
+    <div class="tool">
+      <div class="tool-bar"><div class="lamps"><i></i><i></i><i></i></div><div class="tt">final-check · <b>pick the best answer</b></div><div class="how" id="qz-progress">question 1 of 10</div></div>
+      <div class="tool-body col" id="qz-play">
+        <div class="card" style="padding:18px 22px;background:linear-gradient(120deg,var(--blue-pale),#fff);border-left:4px solid var(--bdazzled);min-height:70px;display:flex;align-items:center">
+          <div><div class="lab" style="color:var(--bdazzled);margin-bottom:6px">Question</div><div id="qz-question" style="font-size:17px;line-height:1.45;color:var(--ink);font-weight:600">Loading…</div></div>
+        </div>
+        <div id="qz-options" class="grid g2" style="gap:11px"></div>
+        <div style="display:flex;align-items:center;gap:14px;margin-top:2px">
+          <div id="qz-feedback" style="flex:1;font-size:14px;line-height:1.4;color:var(--muted);min-height:36px;display:flex;align-items:center">Choose the answer you think is correct.</div>
+          <div class="card" style="padding:9px 15px;text-align:center;flex:none"><div style="font-family:var(--mono);font-size:20px;font-weight:800;color:var(--bdazzled)" id="qz-score">0/0</div><div class="lab" style="font-size:10px">Score</div></div>
+          <button class="btn" id="qz-next" style="flex:none" disabled>Next →</button>
+        </div>
+      </div>
+      <div class="tool-body" id="qz-done" style="display:none;align-items:center;justify-content:center;text-align:center">
+        <div>
+          <div style="font-size:52px" id="qz-emoji">🎉</div>
+          <div style="font-size:26px;font-weight:800;color:var(--ink);margin-top:8px">Quiz complete</div>
+          <div style="font-family:var(--mono);font-size:40px;font-weight:800;color:var(--bdazzled);margin:8px 0" id="qz-final">0 / 10</div>
+          <div id="qz-msg" style="font-size:15px;color:var(--muted);max-width:460px;margin:0 auto;line-height:1.5">—</div>
+          <button class="btn" id="qz-restart" style="margin-top:18px">↺ Try again</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Chapter 8 · Review · Live Tool</span><span class="tag"><span class="dot" style="background:#8CE3B6"></span>Interactive</span></div>
+</section>
+
+<!-- ========== 61 · GLOSSARY ========== -->
+<section class="slide" data-title="Key terms glossary">
+  <div class="eyebrow">The vocabulary of security</div>
+  <h1 class="headline sm">Key terms at a glance</h1>
+  <div class="slide-body">
+    <div class="grid g3" style="flex:1;gap:12px;align-content:start">
+      <div class="card" style="padding:12px 15px"><div style="font-size:13.5px;font-weight:800;color:var(--bdazzled)">Malware</div><div style="font-size:11.5px;color:var(--muted);line-height:1.4;margin-top:3px">Umbrella term for malicious software — viruses, worms, Trojans, and more.</div></div>
+      <div class="card" style="padding:12px 15px"><div style="font-size:13.5px;font-weight:800;color:var(--bdazzled)">Zero-day vulnerability</div><div style="font-size:11.5px;color:var(--muted);line-height:1.4;margin-top:3px">A flaw exploited before the vendor knows or can patch it.</div></div>
+      <div class="card" style="padding:12px 15px"><div style="font-size:13.5px;font-weight:800;color:var(--bdazzled)">Phishing</div><div style="font-size:11.5px;color:var(--muted);line-height:1.4;margin-top:3px">Fake messages that trick people into giving up confidential data.</div></div>
+      <div class="card" style="padding:12px 15px"><div style="font-size:13.5px;font-weight:800;color:var(--bdazzled)">Spoofing</div><div style="font-size:11.5px;color:var(--muted);line-height:1.4;margin-top:3px">Misrepresenting identity or redirecting a link to a fake site.</div></div>
+      <div class="card" style="padding:12px 15px"><div style="font-size:13.5px;font-weight:800;color:var(--bdazzled)">Botnet</div><div style="font-size:11.5px;color:var(--muted);line-height:1.4;margin-top:3px">A network of hijacked "zombie" computers under an attacker's control.</div></div>
+      <div class="card" style="padding:12px 15px"><div style="font-size:13.5px;font-weight:800;color:var(--bdazzled)">SQL injection</div><div style="font-size:11.5px;color:var(--muted);line-height:1.4;margin-top:3px">Attacking a database through an unvalidated web-form input.</div></div>
+      <div class="card" style="padding:12px 15px"><div style="font-size:13.5px;font-weight:800;color:var(--bdazzled)">Firewall</div><div style="font-size:11.5px;color:var(--muted);line-height:1.4;margin-top:3px">Hardware/software that controls traffic between trusted and untrusted networks.</div></div>
+      <div class="card" style="padding:12px 15px"><div style="font-size:13.5px;font-weight:800;color:var(--bdazzled)">Encryption</div><div style="font-size:11.5px;color:var(--muted);line-height:1.4;margin-top:3px">Transforming data into ciphertext unreadable without the key.</div></div>
+      <div class="card" style="padding:12px 15px"><div style="font-size:13.5px;font-weight:800;color:var(--bdazzled)">Public key encryption</div><div style="font-size:11.5px;color:var(--muted);line-height:1.4;margin-top:3px">A key pair: public to encrypt, private to decrypt.</div></div>
+      <div class="card" style="padding:12px 15px"><div style="font-size:13.5px;font-weight:800;color:var(--bdazzled)">Two-factor authentication</div><div style="font-size:11.5px;color:var(--muted);line-height:1.4;margin-top:3px">Verifying identity with two different kinds of proof.</div></div>
+      <div class="card" style="padding:12px 15px"><div style="font-size:13.5px;font-weight:800;color:var(--bdazzled)">Risk assessment</div><div style="font-size:11.5px;color:var(--muted);line-height:1.4;margin-top:3px">Weighing a threat's probability against its potential loss.</div></div>
+      <div class="card" style="padding:12px 15px"><div style="font-size:13.5px;font-weight:800;color:var(--bdazzled)">Security policy</div><div style="font-size:11.5px;color:var(--muted);line-height:1.4;margin-top:3px">Ranks risks and sets acceptable security goals and mechanisms.</div></div>
+    </div>
+  </div>
+  <div class="foot"><span>Chapter 8 · Glossary</span><span class="tag"><span class="dot"></span>Key terms</span></div>
+</section>
+
+<!-- ========== 62 · SUMMARY / CLOSE ========== -->
+<section class="slide divider" data-title="Summary & close">
+  <div class="dv-inner">
+    <div class="dv-eyebrow">Chapter 8 · Wrap-up</div>
+    <h2 class="dv-title" style="font-size:42px">Five answers, one discipline</h2>
+    <div style="display:flex;flex-direction:column;gap:11px;margin-top:22px;max-width:820px">
+      <div style="display:flex;gap:12px;align-items:flex-start"><span style="font-family:var(--mono);font-size:12px;font-weight:700;color:#0d1e36;background:var(--amber);padding:4px 8px;border-radius:6px;flex:none">8-1</span><span style="font-size:14.5px;color:#dbe8f7;line-height:1.4">Open networks and human error make systems <b style="color:#fff">vulnerable</b> to malware, hackers, and insiders.</span></div>
+      <div style="display:flex;gap:12px;align-items:flex-start"><span style="font-family:var(--mono);font-size:12px;font-weight:700;color:#0d1e36;background:var(--amber);padding:4px 8px;border-radius:6px;flex:none">8-2</span><span style="font-size:14.5px;color:#dbe8f7;line-height:1.4">Weak security carries real <b style="color:#fff">liability, legal, and reputational cost</b>.</span></div>
+      <div style="display:flex;gap:12px;align-items:flex-start"><span style="font-family:var(--mono);font-size:12px;font-weight:700;color:#0d1e36;background:var(--amber);padding:4px 8px;border-radius:6px;flex:none">8-3</span><span style="font-size:14.5px;color:#dbe8f7;line-height:1.4">A framework of <b style="color:#fff">controls, risk assessment, policy, continuity, and auditing</b> manages it.</span></div>
+      <div style="display:flex;gap:12px;align-items:flex-start"><span style="font-family:var(--mono);font-size:12px;font-weight:700;color:#0d1e36;background:var(--amber);padding:4px 8px;border-radius:6px;flex:none">8-4</span><span style="font-size:14.5px;color:#dbe8f7;line-height:1.4"><b style="color:#fff">Authentication, firewalls, IDS, and encryption</b> form the technical toolkit.</span></div>
+      <div style="display:flex;gap:12px;align-items:flex-start"><span style="font-family:var(--mono);font-size:12px;font-weight:700;color:#0d1e36;background:var(--amber);padding:4px 8px;border-radius:6px;flex:none">8-5</span><span style="font-size:14.5px;color:#dbe8f7;line-height:1.4">Security is a growing <b style="color:#fff">career field</b> — and, as Pathé and Bulgaria showed, one that matters.</span></div>
+    </div>
+    <p class="dv-sub" style="margin-top:22px">Security and control aren't a product you buy once — they're an ongoing discipline that spans people, process, and technology.</p>
+  </div>
+  <div class="dv-foot">END OF CHAPTER 8 · press M for the slide map · thank you</div>
+</section>
+
+<!-- ==================== TOOL-SPECIFIC CSS ==================== -->
+<style>
+/* risk calc table input */
+.tin{width:100%;font-family:var(--mono);font-size:13px;padding:6px 8px;border:1.5px solid #C7DBF1;border-radius:6px;background:var(--blue-pale);color:var(--ink);outline:none;text-align:right}
+.tin:focus{border-color:var(--bdazzled);background:#fff}
+.rac-avg{color:var(--muted);font-weight:600}
+.rac-ale{font-weight:800;color:var(--bdazzled)}
+#rac-table tr.rac-hot td{background:var(--amber-soft)!important}
+#rac-table tr.rac-hot .rac-ale{color:#C0402B}
+/* phishing mailcard */
+.mailcard{background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);height:100%;display:flex;flex-direction:column;overflow:hidden}
+.mail-hd{padding:13px 18px;border-bottom:1px solid var(--line-2);background:#FAFCFE}
+.mail-row{display:flex;gap:8px;font-size:12.5px;margin-bottom:3px;align-items:baseline}
+.mail-row .lbl{color:var(--faint);width:48px;flex:none;font-weight:700}
+.mail-row .val{color:var(--ink);word-break:break-all}
+.mail-subj{font-size:15px;font-weight:800;color:var(--ink);margin-top:7px}
+.mail-bd{padding:15px 18px;font-size:13.5px;line-height:1.6;color:var(--ink);flex:1;overflow:auto}
+.flag{border-radius:3px;padding:0 2px;transition:background .3s,box-shadow .3s}
+.flag.lit{background:#FBE0B8;box-shadow:0 0 0 1px #E8A23A;font-weight:600;color:#8a5200}
+/* phone / 2FA */
+.phone{background:linear-gradient(180deg,#12294a,#0d1e36);border-radius:20px;padding:14px;box-shadow:var(--shadow);border:2px solid #24406b}
+.phone-top{color:#9db9dc;font-size:12px;font-family:var(--mono);text-align:center;margin-bottom:10px}
+.phone-screen{background:#0a1830;border-radius:13px;padding:16px;text-align:center}
+.phone-label{font-size:11px;color:#7fa2ce;text-transform:uppercase;letter-spacing:1px}
+.otp{font-family:var(--mono);font-size:38px;font-weight:800;color:#8CE3B6;letter-spacing:6px;margin:8px 0;transition:filter .2s}
+.otp.hidden{filter:blur(11px)}
+.otp-bar{height:5px;background:#1c3b63;border-radius:3px;overflow:hidden}
+.otp-bar > i{display:block;height:100%;background:#8CE3B6;width:100%;transition:width 1s linear}
+.phone-note{font-size:11px;color:#7fa2ce;margin-top:8px}
+/* firewall */
+.fw-rule{display:flex;align-items:center;justify-content:space-between;padding:9px 14px;border:1.5px solid var(--line);border-radius:10px;cursor:pointer;transition:all .15s;user-select:none}
+.fw-rule .fw-name{font-size:13px;font-weight:600;color:var(--ink)}
+.fw-rule .fw-port{font-family:var(--mono);color:var(--faint);font-size:11px}
+.fw-sw{width:72px;height:24px;border-radius:20px;position:relative;flex:none;transition:background .2s}
+.fw-sw::after{content:"";position:absolute;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.fw-rule[data-allow="1"]{border-color:#BEE6D3;background:var(--green-soft)}
+.fw-rule[data-allow="1"] .fw-sw{background:var(--green)}
+.fw-rule[data-allow="1"] .fw-sw::after{left:51px}
+.fw-rule[data-allow="1"] .fw-sw::before{content:"ALLOW";position:absolute;left:9px;top:7px;color:#fff;font-size:9px;font-weight:800;letter-spacing:.5px}
+.fw-rule[data-allow="0"]{border-color:#F3C5BC;background:var(--red-soft)}
+.fw-rule[data-allow="0"] .fw-sw{background:var(--red)}
+.fw-rule[data-allow="0"] .fw-sw::after{left:3px}
+.fw-rule[data-allow="0"] .fw-sw::before{content:"BLOCK";position:absolute;right:8px;top:7px;color:#fff;font-size:9px;font-weight:800;letter-spacing:.5px}
+/* terminal log */
+.term{font-family:var(--mono);background:#0a1830;color:#cfe0f5;border-radius:10px;padding:12px 14px;font-size:12px;line-height:1.65;overflow:auto}
+.term .ln{opacity:0;animation:logln .3s forwards}
+@keyframes logln{to{opacity:1}}
+.term .ok{color:#8CE3B6}.term .no{color:#F19A85}.term .dim{color:#5f7fa8}.term .hi{color:#F3C06B}
+/* access matrix */
+.acm-cell{text-align:center;cursor:pointer;font-weight:700;font-size:12px;user-select:none;transition:background .15s}
+.acm-cell[data-v="none"]{background:var(--red-soft);color:#B23A28}
+.acm-cell[data-v="read"]{background:var(--blue-soft);color:var(--bdazzled)}
+.acm-cell[data-v="rw"]{background:var(--green-soft);color:#1E7A54}
+/* option states */
+.mi-opt.correct,.q-opt.correct{background:var(--green-soft)!important;border-color:var(--green)!important;color:#1E7A54!important}
+.mi-opt.wrong,.q-opt.wrong{background:var(--red-soft)!important;border-color:var(--red)!important;color:#B23A28!important}
+.mi-opt.dim,.q-opt.dim{opacity:.45}
+.q-opt{text-align:left;justify-content:flex-start}
+</style>
+
+</div></div><!-- /#stage /#viewport -->
+
+<!-- ==================== NAV CHROME ==================== -->
+<div class="nav">
+  <button id="nav-prev" title="Previous (Left arrow)">‹</button>
+  <span class="count" id="nav-count">01 / 62</span>
+  <button id="nav-next" title="Next (Right arrow)">›</button>
+  <button class="menu-btn" id="nav-menu" title="Slide map (M)">☰ Map</button>
+</div>
+<div class="hint">← → navigate&nbsp;·&nbsp;M map</div>
+
+<div id="menu">
+  <button class="close" id="menu-close">✕</button>
+  <h2>Chapter 8 · Slide Map</h2>
+  <div class="msub">click any slide to jump &nbsp;·&nbsp; green marks a live interactive tool</div>
+  <div class="mgrid" id="menu-grid"></div>
+</div>
+
+<!-- ==================== ENGINE ==================== -->
+<script>
+(function(){
+'use strict';
+var $=function(s,c){return (c||document).querySelector(s);};
+var $$=function(s,c){return Array.prototype.slice.call((c||document).querySelectorAll(s));};
+
+/* shared runtime state */
+var ddosState=null, ddosRAF=null;
+var tfaTimer=null, tfaOtp='------', tfaCountVal=10;
+var fwTimer=null;
+var counter=null;
+
+/* ---------- SCALE TO FIT ---------- */
+var stage=document.getElementById('stage');
+function fit(){ var s=Math.min(window.innerWidth/1280, window.innerHeight/720); stage.style.transform='translate(-50%,-50%) scale('+s+')'; }
+window.addEventListener('resize',fit); fit();
+
+/* ---------- DDoS (declared early, called by nav) ---------- */
+function roundRect(ctx,x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+function ddosInit(){ var cv=$('#ddos-canvas'); if(!cv) return null; return {cv:cv,ctx:cv.getContext('2d'),W:cv.width,H:cv.height,bots:0,running:false,packets:[],legit:0,dropped:0,spawnT:0,legitT:0,frame:0,zpos:[]}; }
+function computeZ(st){ st.zpos=[]; var g=42,x0=64,y0=54; for(var k=0;k<st.bots;k++){ var c=k%6, r=Math.floor(k/6); st.zpos.push({x:x0+c*g,y:y0+r*g}); } }
+function drawDDoSBase(){ var st=ddosState||(ddosState=ddosInit()); if(!st) return; var ctx=st.ctx; ctx.clearRect(0,0,st.W,st.H); var sx=st.W-116, sy=st.H/2; var load=Math.min(100,Math.round(st.bots*2.5)); computeZ(st);
+  ctx.strokeStyle='rgba(120,150,190,.13)'; ctx.lineWidth=1; st.zpos.forEach(function(z){ ctx.beginPath(); ctx.moveTo(z.x,z.y); ctx.lineTo(sx,sy); ctx.stroke(); });
+  st.zpos.forEach(function(z){ ctx.beginPath(); ctx.arc(z.x,z.y,6,0,7); ctx.fillStyle='#E8735C'; ctx.fill(); });
+  ctx.beginPath(); ctx.arc(66,st.H-42,10,0,7); ctx.fillStyle='#67C58C'; ctx.fill(); ctx.fillStyle='#9db9dc'; ctx.font='11px monospace'; ctx.textAlign='center'; ctx.fillText('user',66,st.H-20);
+  var col= load>=100?'#E8735C':(load>=70?'#E8B24A':'#67C58C'); ctx.fillStyle=col; roundRect(ctx,sx-36,sy-32,72,64,10); ctx.fill();
+  ctx.fillStyle='#0d1e36'; ctx.font='bold 12px monospace'; ctx.fillText('SERVER',sx,sy-4); ctx.font='bold 15px monospace'; ctx.fillText(load+'%',sx,sy+16); ctx.textAlign='left';
+  st.packets.forEach(function(p){ ctx.beginPath(); ctx.arc(p.x,p.y,p.r||3,0,7); ctx.fillStyle=p.c; ctx.fill(); }); return st; }
+function ddosFrame(){ var st=ddosState; if(!st||!st.running) return; st.frame++; var sx=st.W-116, sy=st.H/2; var load=Math.min(100,Math.round(st.bots*2.5));
+  st.spawnT++; var every=Math.max(2,10-Math.floor(st.bots/8)); if(st.bots>0 && st.spawnT>=every){ st.spawnT=0; var z=st.zpos[Math.floor(Math.random()*st.zpos.length)]; if(z) st.packets.push({sx:z.x,sy:z.y,x:z.x,y:z.y,tx:sx,ty:sy,t:0,sp:0.03+Math.random()*0.02,c:'#E8973A',r:3}); }
+  st.legitT++; if(st.legitT>=42){ st.legitT=0; var served=load<100; st.packets.push({sx:66,sy:st.H-42,x:66,y:st.H-42,tx:sx,ty:sy,t:0,sp:0.02,c:served?'#67C58C':'#E8735C',r:5}); if(served) st.legit++; else st.dropped++; var le=$('#ddos-legit'),de=$('#ddos-dropped'); if(le)le.textContent=st.legit; if(de)de.textContent=st.dropped; }
+  for(var i=st.packets.length-1;i>=0;i--){ var p=st.packets[i]; p.t+=p.sp; p.x=p.sx+(p.tx-p.sx)*p.t; p.y=p.sy+(p.ty-p.sy)*p.t; if(p.t>=1) st.packets.splice(i,1); }
+  if(st.packets.length>140) st.packets.splice(0,st.packets.length-140);
+  drawDDoSBase();
+  var lm=$('#ddos-load'),lp=$('#ddos-loadpct'); if(lm){ lm.style.width=load+'%'; lm.style.background= load>=100?'var(--red)':(load>=70?'var(--amber)':'var(--green)'); } if(lp){ lp.textContent=load+'%'; lp.style.color= load>=100?'var(--red)':(load>=70?'#C57A14':'var(--green)'); }
+  var s=$('#ddos-status'); if(s) s.textContent= load>=100?'status: OVERWHELMED':'status: under attack';
+  ddosRAF=requestAnimationFrame(ddosFrame); }
+function stopDDoS(){ if(ddosState) ddosState.running=false; if(ddosRAF){ cancelAnimationFrame(ddosRAF); ddosRAF=null; } }
+
+/* ---------- 2FA clock (declared early) ---------- */
+function gen2FA(){ var s=''; for(var i=0;i<6;i++) s+=Math.floor(Math.random()*10); return s; }
+function start2FA(){ if(tfaTimer) return; var el=$('#tfa-otp'); if(!el) return; if(tfaOtp==='------') tfaOtp=gen2FA(); if(!el.classList.contains('hidden')) el.textContent=tfaOtp; var bar=$('#tfa-count'); tfaTimer=setInterval(function(){ tfaCountVal--; if(tfaCountVal<=0){ tfaCountVal=10; tfaOtp=gen2FA(); var e=$('#tfa-otp'); if(e && !e.classList.contains('hidden')) e.textContent=tfaOtp; } if(bar) bar.style.width=(tfaCountVal*10)+'%'; },1000); }
+function stop2FA(){ if(tfaTimer){ clearInterval(tfaTimer); tfaTimer=null; } }
+
+/* ---------- Firewall stream (declared early) ---------- */
+function stopFirewall(){ if(fwTimer){ clearInterval(fwTimer); fwTimer=null; } var s=$('#fw-status'); if(s) s.textContent='stream: paused'; var r=$('#fw-run'); if(r) r.textContent='▶ Start stream'; }
+
+/* ---------- SLIDES / NAV ---------- */
+var slides=$$('.slide');
+var idx=0;
+var progress=document.getElementById('progress');
+function stopTimers(){ stopDDoS(); stopFirewall(); stop2FA(); }
+function onEnter(i){ var sl=slides[i]; if(!sl) return; if(sl.querySelector('#tfa-otp')) start2FA(); if(sl.querySelector('#ddos-canvas')) drawDDoSBase(); }
+function show(n){
+  idx=Math.max(0,Math.min(slides.length-1,n));
+  stopTimers();
+  slides.forEach(function(s,i){ s.classList.toggle('active', i===idx); });
+  if(progress) progress.style.width=(idx/(slides.length-1)*100)+'%';
+  if(counter) counter.textContent=(idx+1<10?'0':'')+(idx+1)+' / '+slides.length;
+  onEnter(idx);
+}
+function next(){ show(idx+1); }
+function prev(){ show(idx-1); }
+window.addEventListener('keydown',function(e){
+  var ae=document.activeElement, tag=ae?ae.tagName:'';
+  if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT'){ if(e.key==='Escape') ae.blur(); return; }
+  if(e.key==='ArrowRight'||e.key==='PageDown'){ e.preventDefault(); next(); }
+  else if(e.key==='ArrowLeft'||e.key==='PageUp'){ e.preventDefault(); prev(); }
+  else if(e.key===' '){ e.preventDefault(); next(); }
+  else if(e.key==='Home'){ show(0); }
+  else if(e.key==='End'){ show(slides.length-1); }
+  else if(e.key==='m'||e.key==='M'){ toggleMenu(); }
+  else if(e.key==='Escape'){ closeMenu(); }
+});
+
+/* nav buttons */
+counter=$('#nav-count');
+$('#nav-prev').addEventListener('click',prev);
+$('#nav-next').addEventListener('click',next);
+$('#nav-menu').addEventListener('click',toggleMenu);
+
+/* ---------- MENU ---------- */
+var menu=$('#menu'), menuGrid=$('#menu-grid');
+slides.forEach(function(s,i){
+  var t=s.getAttribute('data-title')||('Slide '+(i+1));
+  var istool=/^TOOL/.test(t);
+  var item=document.createElement('div');
+  item.className='mi'+(istool?' istool':'');
+  var num=(i+1<10?'0':'')+(i+1);
+  item.innerHTML='<span class="n">'+num+'</span><span class="t">'+t+'</span>';
+  item.addEventListener('click',function(){ show(i); closeMenu(); });
+  menuGrid.appendChild(item);
+});
+function toggleMenu(){ menu.classList.toggle('open'); }
+function closeMenu(){ menu.classList.remove('open'); }
+$('#menu-close').addEventListener('click',closeMenu);
+menu.addEventListener('click',function(e){ if(e.target===menu) closeMenu(); });
+
+/* ============================================================
+   TOOL 1 · PASSWORD STRENGTH LAB
+   ============================================================ */
+(function(){
+  var inp=$('#pw-input'); if(!inp) return;
+  var meter=$('#pw-meter'),label=$('#pw-label'),timeEl=$('#pw-time'),noteEl=$('#pw-note');
+  var lenEl=$('#pw-length'),csEl=$('#pw-charset'),enEl=$('#pw-entropy'),cnEl=$('#pw-contains');
+  var rate=1e10;
+  function fmt(sec){ if(sec<1) return 'instant'; var u=[['centuries',3153600000],['years',31536000],['days',86400],['hours',3600],['minutes',60],['seconds',1]]; for(var i=0;i<u.length;i++){ if(sec>=u[i][1]){ var v=sec/u[i][1]; if(u[i][0]==='centuries'&&v>100000) return 'longer than the universe has existed'; if(u[i][0]==='centuries'&&v>1000) return Math.round(v).toLocaleString('en-US')+' centuries'; return (v>=100?Math.round(v):v.toFixed(1))+' '+u[i][0]; } } return sec.toFixed(1)+' seconds'; }
+  function calc(){ var p=inp.value,n=p.length,pool=0; var hasL=/[a-z]/.test(p),hasU=/[A-Z]/.test(p),hasD=/[0-9]/.test(p),hasS=/[^a-zA-Z0-9]/.test(p);
+    if(hasL)pool+=26; if(hasU)pool+=26; if(hasD)pool+=10; if(hasS)pool+=32; if(pool===0)pool=1;
+    var bits=n>0? n*(Math.log(pool)/Math.log(2)):0; var sec=Math.pow(2,bits)/rate/2;
+    lenEl.textContent=n; csEl.textContent=(pool>1?pool:0); enEl.textContent=Math.round(bits);
+    var parts=[]; if(hasL)parts.push('a-z'); if(hasU)parts.push('A-Z'); if(hasD)parts.push('0-9'); if(hasS)parts.push('symbols'); cnEl.textContent=parts.length?parts.join(', '):'—';
+    var pct=Math.max(0,Math.min(100,bits/90*100)),col,txt;
+    if(n===0){pct=0;col='var(--line-2)';txt='—';} else if(bits<28){col='var(--red)';txt='Very weak';} else if(bits<40){col='var(--amber)';txt='Weak';} else if(bits<60){col='#E0B02E';txt='Fair';} else if(bits<80){col='#5FBF73';txt='Strong';} else {col='var(--green)';txt='Very strong';}
+    meter.style.width=pct+'%'; meter.style.background=col; label.textContent=txt; label.style.color=(n===0?'var(--faint)':col);
+    timeEl.textContent=n>0?fmt(sec):'—';
+    noteEl.textContent=n>0?('against '+(rate>=1e14?'a nation-state cluster':(rate>=1e10?'a cracking PC':'manual guessing'))):'enter a password above';
+  }
+  inp.addEventListener('input',calc);
+  $$('#pw-speed button').forEach(function(b){ b.addEventListener('click',function(){ $$('#pw-speed button').forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); rate=parseFloat(b.getAttribute('data-rate')); calc(); }); });
+  $$('#pw-examples .chip').forEach(function(c){ c.addEventListener('click',function(){ inp.value=c.getAttribute('data-pw'); calc(); }); });
+  calc();
+})();
+
+/* ============================================================
+   TOOL 2 · MALWARE IDENTIFIER
+   ============================================================ */
+(function(){
+  var scen=$('#mi-scenario'); if(!scen) return;
+  var opts=$$('.mi-opt'),fb=$('#mi-feedback'),scoreEl=$('#mi-score'),prog=$('#mi-progress'),nextBtn=$('#mi-next');
+  var data=[
+    {k:'worm',t:'It copied itself from computer to computer across the network overnight — no one clicked anything — until the whole office slowed to a crawl.',e:'A worm self-replicates across networks with little human help.'},
+    {k:'virus',t:'A staff member opened an email attachment; its code attached to other documents, but only spread further when those files were shared.',e:'A virus attaches to files and needs a human action to spread.'},
+    {k:'trojan',t:'An employee installed a "free screensaver" that worked fine — while quietly installing other malicious software in the background.',e:'A Trojan looks harmless but hides a payload; it does not replicate.'},
+    {k:'ransomware',t:'Every document on the drive was suddenly encrypted, and a message demanded payment in Bitcoin to unlock them.',e:'Ransomware locks or encrypts files and demands payment.'},
+    {k:'spyware',t:'Nothing looked wrong, yet an attacker was recording every keystroke — capturing passwords and card numbers as they were typed.',e:'Spyware and keyloggers silently record activity and keystrokes.'},
+    {k:'botnet',t:'Thousands of infected home cameras were commanded at once to flood a company website with traffic until it collapsed.',e:'A botnet of hijacked devices powers DDoS floods.'},
+    {k:'ransomware',t:'A hospital lost access to all patient records behind a countdown timer demanding money to restore them.',e:'Locking data and demanding payment is ransomware.'},
+    {k:'trojan',t:'A "system optimizer" app promised to speed up the PC, but its real purpose was to open a hidden back door for attackers.',e:'Disguised software hiding a malicious function is a Trojan horse.'}
+  ];
+  data=data.sort(function(){return Math.random()-0.5;});
+  var i=0,right=0,answered=false,done=false;
+  function render(){ answered=false; scen.textContent=data[i].t; prog.textContent='case '+(i+1)+' of '+data.length; fb.textContent='Pick the category that best matches the report above.'; fb.style.color='var(--muted)'; opts.forEach(function(o){ o.classList.remove('correct','wrong','dim'); o.disabled=false; }); nextBtn.disabled=true; nextBtn.textContent=(i===data.length-1)?'See score':'Next case →'; }
+  opts.forEach(function(o){ o.addEventListener('click',function(){ if(answered) return; answered=true; var pick=o.getAttribute('data-k'),correct=data[i].k; opts.forEach(function(x){ x.disabled=true; if(x.getAttribute('data-k')===correct) x.classList.add('correct'); else x.classList.add('dim'); }); if(pick===correct){ right++; fb.innerHTML='<b style="color:#1E7A54">Correct.</b> '+data[i].e; } else { o.classList.remove('dim'); o.classList.add('wrong'); fb.innerHTML='<b style="color:#C0402B">Not quite.</b> '+data[i].e; } fb.style.color='var(--ink)'; scoreEl.textContent=right+'/'+(i+1); nextBtn.disabled=false; }); });
+  nextBtn.addEventListener('click',function(){ if(done){ data=data.sort(function(){return Math.random()-0.5;}); i=0; right=0; done=false; scoreEl.textContent='0/0'; render(); return; } if(i<data.length-1){ i++; render(); } else { done=true; scen.innerHTML='Round complete — you scored <b>'+right+' of '+data.length+'</b>. Nicely done spotting the threats.'; fb.textContent=''; opts.forEach(function(x){x.disabled=true;x.classList.remove('correct','wrong');x.classList.add('dim');}); prog.textContent='done'; nextBtn.textContent='↺ Play again'; } });
+  render();
+})();
+
+/* ============================================================
+   TOOL 3 · BOTNET DDoS SIMULATOR
+   ============================================================ */
+(function(){
+  var cv=$('#ddos-canvas'); if(!cv) return;
+  ddosState=ddosInit();
+  var slider=$('#ddos-bots'),cnt=$('#ddos-count'),launch=$('#ddos-launch'),reset=$('#ddos-reset');
+  function liveMeter(){ var load=Math.min(100,Math.round(ddosState.bots*2.5)); var lm=$('#ddos-load'),lp=$('#ddos-loadpct'); if(lm){lm.style.width=load+'%';lm.style.background=load>=100?'var(--red)':(load>=70?'var(--amber)':'var(--green)');} if(lp){lp.textContent=load+'%';lp.style.color=load>=100?'var(--red)':(load>=70?'#C57A14':'var(--green)');} }
+  slider.addEventListener('input',function(){ ddosState.bots=parseInt(slider.value,10); cnt.textContent=ddosState.bots; liveMeter(); if(!ddosState.running) drawDDoSBase(); });
+  launch.addEventListener('click',function(){ if(ddosState.bots===0){ var s=$('#ddos-status'); if(s)s.textContent='status: add zombies first'; return; } if(ddosState.running){ stopDDoS(); launch.textContent='Launch attack'; var s2=$('#ddos-status'); if(s2)s2.textContent='status: paused'; return; } ddosState.running=true; launch.textContent='⏸ Pause attack'; ddosFrame(); });
+  reset.addEventListener('click',function(){ stopDDoS(); ddosState.bots=0; ddosState.packets=[]; ddosState.legit=0; ddosState.dropped=0; slider.value=0; cnt.textContent='0'; launch.textContent='Launch attack'; var le=$('#ddos-legit'),de=$('#ddos-dropped'); if(le)le.textContent='0'; if(de)de.textContent='0'; liveMeter(); var s=$('#ddos-status'); if(s)s.textContent='status: idle'; drawDDoSBase(); });
+  drawDDoSBase();
+})();
+
+/* ============================================================
+   TOOL 4 · PHISHING INSPECTOR
+   ============================================================ */
+(function(){
+  var box=$('#pi-email'); if(!box) return;
+  var phishBtn=$('#pi-phish'),legitBtn=$('#pi-legit'),fb=$('#pi-feedback'),flags=$('#pi-flags'),scoreEl=$('#pi-score'),prog=$('#pi-progress'),nextBtn=$('#pi-next');
+  var data=[
+    {phish:true,from:'IT-Support@micros0ft-secure.com',name:'Microsoft Security',subj:'Urgent: your account will be closed in 24 hours',body:'Dear user, we detected <span class="flag">unusual sign-in activity</span>. You must <span class="flag">verify your password immediately</span> by clicking <span class="flag">http://ms-account-verify.ru/login</span> or your account will be <span class="flag">permanently deleted within 24 hours</span>.',flags:['Look-alike sender domain (micros0ft with a zero)','Creates false urgency with a deadline','Asks you to enter your password via a link','Link points to an unrelated foreign domain']},
+    {phish:false,from:'no-reply@github.com',name:'GitHub',subj:'A new SSH key was added to your account',body:'Hi there — a new SSH key was just added to your account. If this was you, no action is needed. If you did not do this, review your security settings by visiting github.com directly in your browser.',flags:['Legitimate sender domain','No password requested','Tells you to navigate to the site yourself','No threats or urgency']},
+    {phish:true,from:'ceo@company-board.net',name:'Your CEO',subj:'Confidential — need this handled now',body:'I am in a meeting and cannot talk. I need you to <span class="flag">urgently wire $48,000</span> to a new supplier for a <span class="flag">confidential acquisition</span>. <span class="flag">Keep this between us</span> and send the confirmation to this address. Thanks.',flags:['Unexpected payment request out of the blue','Demands secrecy ("between us")','Pressure and urgency','Sender is not the real company domain — classic CEO fraud']},
+    {phish:true,from:'service@paypa1.com',name:'PayPal',subj:'You sent a payment of $729.99',body:'You sent a payment of $729.99 to an unknown merchant. If you did not authorize this, <span class="flag">click here to cancel</span> and <span class="flag">confirm your card number and PIN</span> at <span class="flag">paypa1-resolution-center.com</span>.',flags:['Sender domain uses a "1" instead of an "l"','Asks for card number and PIN','Fake resolution-center link','Alarming charge designed to make you panic']},
+    {phish:false,from:'receipts@amazon.com',name:'Amazon',subj:'Your order has shipped',body:'Your recent order has shipped and is expected to arrive Thursday. You can track your package in Your Orders. Thanks for shopping with us.',flags:['Genuine sender domain','No sensitive information requested','No urgent threats','Routine transactional message']}
+  ];
+  data=data.sort(function(){return Math.random()-0.5;});
+  var i=0,right=0,answered=false,done=false;
+  function render(){ answered=false; var d=data[i]; box.innerHTML='<div class="mail-hd"><div class="mail-row"><span class="lbl">From</span><span class="val">'+d.name+' &lt;'+d.from+'&gt;</span></div><div class="mail-row"><span class="lbl">To</span><span class="val">you@yourcompany.com</span></div><div class="mail-subj">'+d.subj+'</div></div><div class="mail-bd">'+d.body+'</div>'; prog.textContent='message '+(i+1)+' of '+data.length; fb.textContent='Read the message on the left, then make your call.'; fb.style.color='var(--muted)'; flags.style.display='none'; flags.innerHTML=''; phishBtn.disabled=false; legitBtn.disabled=false; nextBtn.disabled=true; nextBtn.textContent=(i===data.length-1)?'See score':'Next message →'; }
+  function answer(saidPhish){ if(answered) return; answered=true; var d=data[i],correct=(saidPhish===d.phish); phishBtn.disabled=true; legitBtn.disabled=true; if(correct) right++; if(d.phish) $$('.flag',box).forEach(function(f){ f.classList.add('lit'); }); var verdict=d.phish?'This was PHISHING.':'This was LEGITIMATE.'; fb.innerHTML='<b style="color:'+(correct?'#1E7A54':'#C0402B')+'">'+(correct?'Correct — ':'Not quite — ')+'</b>'+verdict; fb.style.color='var(--ink)'; flags.style.display='block'; flags.innerHTML='<div class="lab" style="color:var(--bdazzled);margin-bottom:6px">'+(d.phish?'Red flags':'Why it is safe')+'</div>'+d.flags.map(function(x){return '<div style="font-size:12px;color:var(--muted);line-height:1.4;margin-bottom:4px">• '+x+'</div>';}).join(''); scoreEl.textContent=right+'/'+(i+1); nextBtn.disabled=false; }
+  phishBtn.addEventListener('click',function(){answer(true);});
+  legitBtn.addEventListener('click',function(){answer(false);});
+  nextBtn.addEventListener('click',function(){ if(done){ data=data.sort(function(){return Math.random()-0.5;}); i=0; right=0; done=false; scoreEl.textContent='0/0'; render(); return; } if(i<data.length-1){ i++; render(); } else { done=true; box.innerHTML='<div style="padding:38px;text-align:center"><div style="font-size:46px">🕵️</div><div style="font-size:22px;font-weight:800;color:var(--ink);margin-top:8px">You scored '+right+' / '+data.length+'</div><div style="font-size:14px;color:var(--muted);margin-top:6px">The best defense against phishing is a trained eye.</div></div>'; flags.style.display='none'; fb.textContent='Round complete.'; prog.textContent='done'; nextBtn.textContent='↺ Play again'; } });
+  render();
+})();
+
+/* ============================================================
+   TOOL 5 · RISK ASSESSMENT CALCULATOR
+   ============================================================ */
+(function(){
+  var table=$('#rac-table'); if(!table) return;
+  var rows=$$('#rac-table tr[data-row]'),totalEl=$('#rac-total'),topEl=$('#rac-top');
+  function money(v){ return '$'+Math.round(v).toLocaleString('en-US'); }
+  function calc(){ var total=0,maxAle=-1,maxName='';
+    rows.forEach(function(r){ var prob=parseFloat($('.rac-prob',r).value)||0, mn=parseFloat($('.rac-min',r).value)||0, mx=parseFloat($('.rac-max',r).value)||0; var avg=(mn+mx)/2, ale=avg*(prob/100); $('.rac-avg',r).textContent=money(avg); $('.rac-ale',r).textContent=money(ale); total+=ale; r.classList.remove('rac-hot'); if(ale>maxAle){ maxAle=ale; maxName=$('td b',r).textContent; } });
+    rows.forEach(function(r){ if($('td b',r).textContent===maxName && maxAle>0) r.classList.add('rac-hot'); });
+    totalEl.textContent=money(total); topEl.textContent=(maxAle>0?maxName+' · '+money(maxAle):'—'); }
+  $$('#rac-table input').forEach(function(inp){ inp.addEventListener('input',calc); });
+  calc();
+})();
+
+/* ============================================================
+   TOOL 6 · ACCESS CONTROL MATRIX
+   ============================================================ */
+(function(){
+  var grid=$('#acm-grid'); if(!grid) return;
+  var order=['none','read','rw'], labels={none:'✕ None',read:'👁 Read',rw:'✎ Read + update'};
+  function paint(c){ c.textContent=labels[c.getAttribute('data-v')]; }
+  $$('.acm-cell',grid).forEach(function(c){ paint(c); c.addEventListener('click',function(){ var ni=(order.indexOf(c.getAttribute('data-v'))+1)%3; c.setAttribute('data-v',order[ni]); paint(c); }); });
+  var presets={ clerk:{'Employee name':'rw','Address & phone':'rw','Salary':'none','Medical history':'none','Pension plan':'read'}, mgr:{'Employee name':'read','Address & phone':'read','Salary':'read','Medical history':'none','Pension plan':'read'} };
+  $$('[data-preset]').forEach(function(b){ b.addEventListener('click',function(){ var p=b.getAttribute('data-preset'); $$('#acm-grid tr').forEach(function(tr){ var field=tr.getAttribute('data-field'); if(!field) return; $$('.acm-cell',tr).forEach(function(c){ var role=c.getAttribute('data-role'); if(p==='lock') c.setAttribute('data-v','none'); else if(p==='clerk'&&role==='clerk') c.setAttribute('data-v',presets.clerk[field]||'none'); else if(p==='mgr'&&role==='mgr') c.setAttribute('data-v',presets.mgr[field]||'none'); paint(c); }); }); }); });
+  var roleSel=$('#acm-role'),fieldSel=$('#acm-field'),checkBtn=$('#acm-check'),res=$('#acm-result');
+  checkBtn.addEventListener('click',function(){ var role=roleSel.value,field=fieldSel.value; var tr=$$('#acm-grid tr').filter(function(t){return t.getAttribute('data-field')===field;})[0]; if(!tr) return; var cell=$$('.acm-cell',tr).filter(function(c){return c.getAttribute('data-role')===role;})[0]; var v=cell.getAttribute('data-v'); var rn=role==='clerk'?'Benefits clerk':'Division manager'; if(v==='none') res.innerHTML='<span class="no">✕ DENIED</span> — '+rn+' has no access to <b style="color:#fff">'+field+'</b>.'; else if(v==='read') res.innerHTML='<span class="hi">👁 READ-ONLY</span> — '+rn+' may view <b style="color:#fff">'+field+'</b> but not change it.'; else res.innerHTML='<span class="ok">✎ FULL ACCESS</span> — '+rn+' may read and update <b style="color:#fff">'+field+'</b>.'; });
+})();
+
+/* ============================================================
+   TOOL 7 · TWO-FACTOR AUTH SIMULATOR
+   ============================================================ */
+(function(){
+  var pass=$('#tfa-pass'); if(!pass) return;
+  var s1=$('#tfa-s1'),s2=$('#tfa-s2'),cont=$('#tfa-continue'),verify=$('#tfa-verify'),back=$('#tfa-back'),res=$('#tfa-result'),codeInp=$('#tfa-code-input');
+  var attacker=$('#tfa-attacker'),otpEl=$('#tfa-otp'),phoneNote=$('#tfa-phone-note');
+  attacker.addEventListener('change',function(){ if(attacker.checked){ otpEl.classList.add('hidden'); phoneNote.textContent='you do not have the phone — code hidden'; } else { otpEl.classList.remove('hidden'); otpEl.textContent=tfaOtp; phoneNote.textContent='refreshes every 10 seconds'; } });
+  cont.addEventListener('click',function(){ if(pass.value==='letmein'){ s1.style.display='none'; s2.style.display='block'; res.innerHTML='<span class="ok">✓ password accepted</span> — now enter the 6-digit code.'; codeInp.focus(); } else { res.innerHTML='<span class="no">✕ wrong password.</span> hint: it is "letmein".'; } });
+  verify.addEventListener('click',function(){ if(attacker.checked){ res.innerHTML='<span class="no">✕ ACCESS DENIED.</span> You had the password but not the phone — the second factor stopped you. That is the whole point of 2FA.'; return; } if(codeInp.value===tfaOtp){ res.innerHTML='<span class="ok">✓ SIGNED IN.</span> Two factors verified: something you know + something you have.'; } else { res.innerHTML='<span class="hi">✕ code incorrect.</span> Enter the current code shown on the phone — it changes every 10 seconds.'; } });
+  back.addEventListener('click',function(){ s2.style.display='none'; s1.style.display='block'; res.textContent='Awaiting login…'; codeInp.value=''; });
+})();
+
+/* ============================================================
+   TOOL 8 · FIREWALL RULE BUILDER
+   ============================================================ */
+(function(){
+  var wrap=$('#fw-rules'); if(!wrap) return;
+  var log=$('#fw-log'),allowedEl=$('#fw-allowed'),blockedEl=$('#fw-blocked'),runBtn=$('#fw-run'),clearBtn=$('#fw-clear');
+  var allowed=0,blocked=0;
+  var kinds=[{r:'http',port:80,label:'HTTP request',ip:'203.0.113.'},{r:'https',port:443,label:'HTTPS request',ip:'198.51.100.'},{r:'ssh',port:22,label:'SSH login attempt',ip:'192.0.2.'},{r:'ftp',port:21,label:'FTP transfer',ip:'203.0.113.'},{r:'malware',port:666,label:'⚠ malware beacon',ip:'185.220.101.'}];
+  $$('.fw-rule',wrap).forEach(function(rule){ rule.addEventListener('click',function(){ rule.setAttribute('data-allow', rule.getAttribute('data-allow')==='1'?'0':'1'); }); });
+  function allows(r){ var el=$$('.fw-rule',wrap).filter(function(x){return x.getAttribute('data-rule')===r;})[0]; return el && el.getAttribute('data-allow')==='1'; }
+  function addLine(html){ var d=document.createElement('div'); d.className='ln'; d.innerHTML=html; log.appendChild(d); while(log.children.length>11) log.removeChild(log.firstChild); log.scrollTop=log.scrollHeight; }
+  function tick(){ var k=kinds[Math.floor(Math.random()*kinds.length)]; var ip=k.ip+(2+Math.floor(Math.random()*250)); if(allows(k.r)){ allowed++; allowedEl.textContent=allowed; addLine('<span class="dim">'+ip+':'+k.port+'</span> '+k.label+' &rarr; <span class="ok">ALLOW</span>'); } else { blocked++; blockedEl.textContent=blocked; addLine('<span class="dim">'+ip+':'+k.port+'</span> '+k.label+' &rarr; <span class="no">BLOCK</span>'); } }
+  runBtn.addEventListener('click',function(){ if(fwTimer){ stopFirewall(); return; } log.innerHTML=''; fwTimer=setInterval(tick,650); runBtn.textContent='⏸ Pause stream'; var s=$('#fw-status'); if(s) s.textContent='stream: live'; });
+  clearBtn.addEventListener('click',function(){ stopFirewall(); allowed=0; blocked=0; allowedEl.textContent='0'; blockedEl.textContent='0'; log.innerHTML='<div class="dim">// cleared — press Start to send packets…</div>'; });
+})();
+
+/* ============================================================
+   TOOL 9 · ENCRYPTION PLAYGROUND
+   ============================================================ */
+(function(){
+  var modeWrap=$('#enc-mode'); if(!modeWrap) return;
+  var symPanel=$('#enc-sym'),pubPanel=$('#enc-pub');
+  $$('#enc-mode button').forEach(function(b){ b.addEventListener('click',function(){ $$('#enc-mode button').forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); if(b.getAttribute('data-mode')==='sym'){ symPanel.style.display='flex'; pubPanel.style.display='none'; } else { symPanel.style.display='none'; pubPanel.style.display='flex'; } }); });
+  var text=$('#enc-text'),shift=$('#enc-shift'),shiftV=$('#enc-shift-v'),out=$('#enc-out');
+  function caesar(str,s){ return str.replace(/[a-z]/gi,function(ch){ var base=ch<='Z'?65:97; return String.fromCharCode((ch.charCodeAt(0)-base+((s%26)+26))%26+base); }); }
+  function encSym(dir){ out.textContent=caesar(text.value,parseInt(shift.value,10)*dir)||'—'; }
+  shift.addEventListener('input',function(){ shiftV.textContent=shift.value; });
+  $('#enc-do').addEventListener('click',function(){ encSym(1); });
+  $('#enc-undo').addEventListener('click',function(){ encSym(-1); });
+  var pkText=$('#pk-text'),pkOut=$('#pk-out');
+  function affine(str,a){ return str.replace(/[a-z]/gi,function(ch){ var base=ch<='Z'?65:97; var x=ch.charCodeAt(0)-base; return String.fromCharCode(((a*x)%26+26)%26+base); }); }
+  function cipher(){ return affine(pkText.value,5); }
+  $('#pk-enc').addEventListener('click',function(){ pkOut.textContent=cipher()||'—'; });
+  $('#pk-dec').addEventListener('click',function(){ pkOut.textContent=affine(cipher(),21)||'—'; });
+  $('#pk-wrong').addEventListener('click',function(){ pkOut.textContent=(affine(cipher(),5)||'—')+'   ← still scrambled'; });
+})();
+
+/* ============================================================
+   TOOL 10 · SECURITY KNOWLEDGE QUIZ
+   ============================================================ */
+(function(){
+  var play=$('#qz-play'); if(!play) return;
+  var qEl=$('#qz-question'),optWrap=$('#qz-options'),fb=$('#qz-feedback'),prog=$('#qz-progress'),scoreEl=$('#qz-score'),nextBtn=$('#qz-next'),done=$('#qz-done'),finalEl=$('#qz-final'),msgEl=$('#qz-msg'),emojiEl=$('#qz-emoji'),restart=$('#qz-restart');
+  var Q=[
+    {q:'A program that copies itself across a network with no human action is a…',a:['Worm','Trojan horse','Digital certificate','Firewall'],c:0},
+    {q:'Which attack floods a server with useless traffic so real users cannot get through?',a:['Phishing','Denial-of-service (DoS)','SQL injection','Sniffing'],c:1},
+    {q:'Two-factor authentication combines something you know with…',a:['A longer password','Something you have','A faster computer','A second password'],c:1},
+    {q:'A flaw exploited before the vendor can release a fix is called a…',a:['Patch','Zero-day vulnerability','Botnet','Proxy'],c:1},
+    {q:'In public key encryption, which key decrypts the message?',a:['The public key','The private key','The shared key','The router key'],c:1},
+    {q:'The main job of a firewall is to…',a:['Encrypt stored files','Control traffic between trusted and untrusted networks','Back up data','Scan a drive for viruses'],c:1},
+    {q:'Tricking an employee into revealing a password by posing as IT is…',a:['Social engineering','War driving','Click fraud','Pharming'],c:0},
+    {q:'Attacking a database through an unvalidated web form is…',a:['SQL injection','A Trojan','Spoofing','A DDoS'],c:0},
+    {q:'Expected annual loss in a risk assessment equals…',a:['Maximum loss only','Probability × average loss','Number of threats','Cost of controls'],c:1},
+    {q:'Which law governs the security and privacy of medical records?',a:['Sarbanes-Oxley','HIPAA','Gramm-Leach-Bliley','Dodd-Frank'],c:1}
+  ];
+  Q=Q.sort(function(){return Math.random()-0.5;});
+  var i=0,right=0,answered=false;
+  function render(){ answered=false; play.style.display='flex'; done.style.display='none'; var it=Q[i]; qEl.textContent=it.q; prog.textContent='question '+(i+1)+' of '+Q.length; fb.textContent='Choose the answer you think is correct.'; fb.style.color='var(--muted)'; scoreEl.textContent=right+'/'+i; nextBtn.disabled=true; nextBtn.textContent=(i===Q.length-1)?'Finish':'Next →'; optWrap.innerHTML=''; it.a.forEach(function(txt,idx2){ var b=document.createElement('button'); b.className='btn ghost q-opt'; b.textContent=txt; b.addEventListener('click',function(){ pick(idx2,b); }); optWrap.appendChild(b); }); }
+  function pick(sel,btn){ if(answered) return; answered=true; var it=Q[i],btns=$$('.q-opt',optWrap); btns.forEach(function(b,bi){ b.disabled=true; if(bi===it.c) b.classList.add('correct'); else b.classList.add('dim'); }); if(sel===it.c){ right++; fb.innerHTML='<b style="color:#1E7A54">Correct!</b>'; } else { btn.classList.remove('dim'); btn.classList.add('wrong'); fb.innerHTML='<b style="color:#C0402B">The correct answer is "'+it.a[it.c]+'".</b>'; } fb.style.color='var(--ink)'; scoreEl.textContent=right+'/'+(i+1); nextBtn.disabled=false; }
+  nextBtn.addEventListener('click',function(){ if(i<Q.length-1){ i++; render(); } else finish(); });
+  function finish(){ play.style.display='none'; done.style.display='flex'; finalEl.textContent=right+' / '+Q.length; var pv=right/Q.length; if(pv===1){ emojiEl.textContent='🏆'; msgEl.textContent='Perfect score — you have mastered the security essentials of Chapter 8.'; } else if(pv>=0.7){ emojiEl.textContent='🎉'; msgEl.textContent='Strong work. Review the few you missed and you are in great shape.'; } else if(pv>=0.4){ emojiEl.textContent='📘'; msgEl.textContent='A solid start — revisit the tools and definitions, then try again.'; } else { emojiEl.textContent='🔁'; msgEl.textContent='Worth another pass — replay the interactive tools to lock in the ideas.'; } }
+  restart.addEventListener('click',function(){ Q=Q.sort(function(){return Math.random()-0.5;}); i=0; right=0; scoreEl.textContent='0/0'; render(); });
+  render();
+})();
+
+/* ---------- GO ---------- */
+show(0);
+})();
+</script>
+</body>
+</html>
